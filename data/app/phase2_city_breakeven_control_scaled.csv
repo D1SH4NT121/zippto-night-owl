@@ -1,0 +1,11 @@
+window,city,nights,store_nights,ctrl_customers,total_customers,ctrl_night_deliv_orders,ctrl_deliv_per_cust,scaled_night_deliv_orders,scaled_deliv_per_store_night,ctrl_cm_pre_per_deliv_inr,breakeven_deliv_per_store_night,gap_vs_breakeven_per_sn,fixed_cost_inr,projected_cm_post_total_inr,breaks_even_at_rs25
+All 8 wks (W1-W8 post),Bengaluru,56,224,7119,14374,4731,0.6646,9552.4,42.64,58.82,39.1,3.54,515200.0,46640.4,True
+All 8 wks (W1-W8 post),Gurugram,56,224,3798,7527,2385,0.628,4726.7,21.1,58.06,39.6,-18.52,515200.0,-240784.3,False
+All 8 wks (W1-W8 post),Hyderabad,56,224,3731,7458,2406,0.6449,4809.4,21.47,61.1,37.6,-16.17,515200.0,-221347.21,False
+All 8 wks (W1-W8 post),Mumbai,56,224,6254,12641,4067,0.6503,8220.5,36.7,58.96,39.0,-2.31,515200.0,-30530.25,False
+All 8 wks (W1-W8 post),ALL 4 CITIES,56,896,20902,42000,13589,0.6501,27309.0,30.48,59.13,38.9,-8.42,2060800.0,-446021.36,False
+Steady state (W5-W8 post),Bengaluru,28,112,7119,14374,2374,0.3335,4793.4,42.8,57.67,39.9,2.92,257600.0,18841.47,True
+Steady state (W5-W8 post),Gurugram,28,112,3798,7527,1194,0.3144,2366.3,21.13,58.17,39.5,-18.41,257600.0,-119953.75,False
+Steady state (W5-W8 post),Hyderabad,28,112,3731,7458,1215,0.3256,2428.7,21.68,61.5,37.4,-15.72,257600.0,-108245.51,False
+Steady state (W5-W8 post),Mumbai,28,112,6254,12641,2067,0.3305,4178.0,37.3,60.73,37.9,-0.57,257600.0,-3876.37,False
+Steady state (W5-W8 post),ALL 4 CITIES,28,448,20902,42000,6850,0.3277,13766.4,30.73,59.36,38.7,-8.02,1030400.0,-213234.16,False

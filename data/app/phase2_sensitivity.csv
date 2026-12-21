@@ -1,0 +1,7 @@
+scenario,is_primary,night_cm_pre_per_deliv,night_cm_post_per_deliv,night_cm_post_total_inr,ctrl_night_post_per_deliv,trt_night_post_per_deliv,ctrl_night_pre_per_deliv,trt_night_pre_per_deliv,day_cm_per_deliv,day_cm_total_inr,overall_cm_post_total_inr
+"Primary: cancelled=0 cost, refund=22% margin loss",True,45.87,-24.36,-714893.05,-11.17,-35.74,59.13,34.43,95.03,27335395.28,26620502.23
+Sens 1: cancelled incurs rider + packaging,False,43.09,-27.14,-796338.05,-13.83,-38.62,56.47,31.55,93.96,27025731.28,26229393.23
+Sens 2: full refund amount lost (100% of refund),False,35.79,-34.44,-1010511.71,-21.29,-45.78,49.01,24.4,86.91,24998862.25,23988350.54
+Sens 1+2: cancelled incurs cost + full refund lost,False,33.02,-37.21,-1091956.71,-23.95,-48.65,46.35,21.52,85.83,24689198.25,23597241.54
+Ref: refund 22% with pro-rata discount,False,45.93,-24.3,-713096.02,-11.11,-35.69,59.2,34.49,95.08,27348881.64,26635785.62
+Ref: ignore refunds completely,False,48.71,-21.52,-631513.43,-8.31,-32.91,61.99,37.26,97.33,27994417.42,27362903.99

@@ -1,0 +1,17 @@
+city,scenario,cm_pre_per_deliv,breakeven_per_sn,scaled_deliv_per_sn,profit_4wk_inr,breaks_even
+Bengaluru,Primary,57.67,39.9,42.8,18841.47,True
+Bengaluru,Sens 1 (cancelled cost),55.18,41.7,42.8,6898.48,True
+Bengaluru,Sens 2 (full refund lost),47.43,48.5,42.8,-30272.93,False
+Bengaluru,Sens 1+2 (both),44.93,51.2,42.8,-42215.93,False
+Gurugram,Primary,58.17,39.5,21.13,-119953.75,False
+Gurugram,Sens 1 (cancelled cost),55.5,41.4,21.13,-126265.89,False
+Gurugram,Sens 2 (full refund lost),46.82,49.1,21.13,-146806.63,False
+Gurugram,Sens 1+2 (both),44.15,52.1,21.13,-153118.77,False
+Hyderabad,Primary,61.5,37.4,21.68,-108245.51,False
+Hyderabad,Sens 1 (cancelled cost),59.36,38.7,21.68,-113442.72,False
+Hyderabad,Sens 2 (full refund lost),52.27,44.0,21.68,-130655.32,False
+Hyderabad,Sens 1+2 (both),50.13,45.9,21.68,-135852.53,False
+Mumbai,Primary,60.73,37.9,37.3,-3876.37,False
+Mumbai,Sens 1 (cancelled cost),58.21,39.5,37.3,-14386.96,False
+Mumbai,Sens 2 (full refund lost),49.86,46.1,37.3,-49294.11,False
+Mumbai,Sens 1+2 (both),47.34,48.6,37.3,-59804.7,False

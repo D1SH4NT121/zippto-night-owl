@@ -1,0 +1,108 @@
+{
+  "seed": 42,
+  "n_boot": 2000,
+  "assigned_customers": 42000,
+  "zero_deliv_customers_post": {
+    "overall": 4420,
+    "day": 5648,
+    "night": 33032
+  },
+  "srm": {
+    "n_control": 20902,
+    "n_free_delivery": 21098,
+    "share_free_delivery_pct": 50.233,
+    "chi2": 0.9147,
+    "p_value": 0.3389,
+    "pass_alpha_0_01": true
+  },
+  "city_balance": {
+    "chi2": 2.4062,
+    "dof": 3,
+    "p_value": 0.4925,
+    "pass_alpha_0_05": true,
+    "city_shares_pct": {
+      "control": {
+        "Bengaluru": 34.06,
+        "Gurugram": 18.17,
+        "Hyderabad": 17.85,
+        "Mumbai": 29.92
+      },
+      "free_delivery": {
+        "Bengaluru": 34.39,
+        "Gurugram": 17.67,
+        "Hyderabad": 17.67,
+        "Mumbai": 30.27
+      }
+    }
+  },
+  "headline_incremental_inr_for_treated_arm": {
+    "night_cm_pre_per_cust_cuped": -12.7291,
+    "night_cm_pre_total_treated_arm_inr": -268557.58,
+    "overall_cm_pre_per_cust_cuped": -6.3249,
+    "overall_cm_pre_total_treated_arm_inr": -133442.36
+  },
+  "novelty_trends": {
+    "night_orders_per_cust": {
+      "w1_2_avg_diff": 0.02524,
+      "w7_8_avg_diff": 0.00304,
+      "wls_slope_per_week": -0.00334,
+      "wls_se": 0.00063,
+      "wls_p_value": 0.0018,
+      "cluster_ols_slope_per_week": -0.00337,
+      "cluster_ols_se": 0.00045,
+      "cluster_ols_p_value": 0.0
+    },
+    "night_cm_per_cust": {
+      "w1_2_avg_diff": -1.05042,
+      "w7_8_avg_diff": -1.96369,
+      "wls_slope_per_week": -0.13496,
+      "wls_se": 0.03405,
+      "wls_p_value": 0.0074,
+      "cluster_ols_slope_per_week": -0.13603,
+      "cluster_ols_se": 0.0312,
+      "cluster_ols_p_value": 0.0
+    },
+    "day_orders_per_cust": {
+      "w1_2_avg_diff": 5e-05,
+      "w7_8_avg_diff": 0.00765,
+      "wls_slope_per_week": 0.00083,
+      "wls_se": 0.0011,
+      "wls_p_value": 0.4769,
+      "cluster_ols_slope_per_week": 0.00083,
+      "cluster_ols_se": 0.00098,
+      "cluster_ols_p_value": 0.3956
+    },
+    "all_cm_per_cust": {
+      "w1_2_avg_diff": -0.65162,
+      "w7_8_avg_diff": -1.42736,
+      "wls_slope_per_week": -0.15033,
+      "wls_se": 0.11301,
+      "wls_p_value": 0.2318,
+      "cluster_ols_slope_per_week": -0.15032,
+      "cluster_ols_se": 0.11547,
+      "cluster_ols_p_value": 0.193
+    }
+  },
+  "did_parallel_trends": {
+    "all_deliv": {
+      "pre_trend_diff_slope": -0.1399,
+      "se": 0.1732,
+      "p_value": 0.4192,
+      "parallel_trends_ok_alpha_05": true
+    },
+    "all_cm_pre": {
+      "pre_trend_diff_slope": -2.6218,
+      "se": 18.0016,
+      "p_value": 0.8842,
+      "parallel_trends_ok_alpha_05": true
+    },
+    "day_deliv": {
+      "pre_trend_diff_slope": -0.1399,
+      "se": 0.1732,
+      "p_value": 0.4192,
+      "parallel_trends_ok_alpha_05": true
+    }
+  },
+  "data_end_date": "2026-11-22",
+  "refund_lag_hours": 6.0
+}

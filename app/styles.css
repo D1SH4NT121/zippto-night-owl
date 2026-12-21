@@ -1,0 +1,878 @@
+/* Zippto Night Owl — Single clean stylesheet for Bento fintech aesthetic */
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg-page: #F4F5F5;
+  --bg-page-gradient: linear-gradient(135deg, #EEF6F1 0%, #F4F5F5 100%);
+  --bg-card: #FFFFFF;
+  --text-main: #0F172A;
+  --text-muted: #6B7280;
+  --border-soft: #D4D4D8;
+  --border-inner: #E4E4E7;
+  --shadow-card: 0 1px 4px rgba(15, 23, 42, 0.035), 0 1px 2px rgba(15, 23, 42, 0.02);
+  --font-mono-num: 'JetBrains Mono', 'Cascadia Mono', 'Consolas', monospace;
+  --blue-a: #1663F6;
+  --blue-b: #2318C7;
+  --green: #16A34A;
+  --pink: #F72585;
+  --loss-red: #DC2626;
+  --radius-card: 20px;
+}
+
+/* Global canvas & typography */
+html, body, [data-testid="stAppViewContainer"], .stApp {
+  background-color: var(--bg-page) !important;
+  background-image: var(--bg-page-gradient) !important;
+  background-attachment: fixed !important;
+  font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  color: var(--text-main) !important;
+}
+
+/* Hide Streamlit default header, footer, toolbar, and sidebar */
+header[data-testid="stHeader"],
+footer,
+[data-testid="stToolbar"],
+[data-testid="stSidebar"],
+[data-testid="stSidebarCollapsedControl"],
+#MainMenu {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+/* Spacious centred container */
+[data-testid="stMainBlockContainer"], .main .block-container {
+  max-width: 1380px !important;
+  padding-top: 1.4rem !important;
+  padding-bottom: 2.5rem !important;
+  padding-left: 1.8rem !important;
+  padding-right: 1.8rem !important;
+}
+
+/* Make Streamlit button rows look like sleek pill navigation */
+div[data-testid="stHorizontalBlock"]:has(.pill-active-marker),
+.pill-nav-row div[data-testid="stButton"] button {
+  border-radius: 999px !important;
+}
+
+/* Top navigation pill buttons (target via custom wrapper class st-key-nav_*) */
+[class*="st-key-nav_"] button {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: #374151 !important;
+  font-family: 'Geist', 'Inter', sans-serif !important;
+  font-size: 0.88rem !important;
+  font-weight: 500 !important;
+  padding: 0.42rem 0.95rem !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  white-space: nowrap !important;
+  transition: background 0.15s ease, color 0.15s ease !important;
+  min-height: 0 !important;
+  height: 36px !important;
+}
+
+[class*="st-key-nav_"] button:hover {
+  background: rgba(15, 23, 42, 0.06) !important;
+  color: #0F172A !important;
+}
+
+/* Dark selected pill */
+[class*="st-key-nav_active_"] button {
+  background: #111827 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 8px rgba(17, 24, 39, 0.18) !important;
+}
+
+[class*="st-key-nav_active_"] button:hover {
+  background: #1F2937 !important;
+  color: #FFFFFF !important;
+}
+
+/* Button directly under gradient insight card (high-contrast dark pill, never washed out) */
+div[class*="st-key-cta_decision"] button,
+div.st-key-cta_decision button {
+  background: linear-gradient(135deg, #1663F6, #2318C7) !important;
+  border: 1px solid #2318C7 !important;
+  color: #FFFFFF !important;
+  border-radius: 999px !important;
+  font-size: 0.86rem !important;
+  font-weight: 500 !important;
+  padding: 0.42rem 1.15rem !important;
+  min-height: 0 !important;
+  height: 36px !important;
+  box-shadow: 0 3px 10px rgba(35, 24, 199, 0.22) !important;
+}
+div[class*="st-key-cta_decision"] button p,
+div.st-key-cta_decision button p {
+  color: #FFFFFF !important;
+}
+div[class*="st-key-cta_decision"] button:hover,
+div.st-key-cta_decision button:hover {
+  background: #111827 !important;
+  border-color: #111827 !important;
+  color: #FFFFFF !important;
+}
+
+/* Brand lockup */
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+}
+.brand-logo-img {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: block;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(22, 99, 246, 0.28), 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+.brand-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+.brand-strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #0F172A;
+}
+.brand-light {
+  font-size: 1.04rem;
+  font-weight: 400;
+  color: #475569;
+}
+
+/* Filter bar card styling */
+.filter-label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+div[data-testid="stMultiSelect"] > div > div,
+div[data-testid="stSelectbox"] > div > div {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-soft) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03) !important;
+}
+
+/* Page heading */
+.page-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0.4rem 0 0.85rem 0;
+  flex-wrap: wrap;
+}
+.page-title {
+  font-size: 2rem !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.03em !important;
+  color: var(--text-main) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1.15 !important;
+}
+.scope-pill {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+/* Reusable Bento Card */
+.b-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 20px 22px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+}
+.b-card-tight {
+  padding: 18px 20px;
+  margin-bottom: 16px;
+  min-height: 150px;
+  height: 100%;
+  justify-content: space-between;
+}
+.b-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.b-card-title {
+  font-size: 18px !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.015em !important;
+  color: var(--text-main) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1.25 !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+}
+.b-badge {
+  font-size: 0.70rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: #EFEFF1;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Large thin display numbers (JetBrains Mono for KPI values only) */
+.big-num {
+  font-family: var(--font-mono-num) !important;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(2.15rem, 2.95vw, 3.0rem);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  color: var(--text-main);
+  margin: 4px 0 6px 0;
+}
+.med-num {
+  font-family: var(--font-mono-num) !important;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.55rem, 2.05vw, 2.15rem);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  color: var(--text-main);
+  margin: 4px 0 6px 0;
+}
+.num-loss { color: var(--loss-red) !important; }
+.num-gain { color: var(--green) !important; }
+.num-label {
+  font-size: 0.80rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+/* Striped fintech progress bars (Gross GMV by city) */
+.prog-row {
+  margin-top: 15px;
+}
+.prog-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.84rem;
+  margin-bottom: 6px;
+}
+.prog-name { color: var(--text-muted); font-weight: 400; }
+.prog-val { color: var(--text-main); font-weight: 500; }
+.prog-track {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: #ECECEF;
+  overflow: hidden;
+}
+.prog-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+.stripe-green {
+  background-image: repeating-linear-gradient(
+    -45deg, #16A34A, #16A34A 4px, #34D399 4px, #34D399 7px
+  );
+}
+.stripe-blue {
+  background-image: repeating-linear-gradient(
+    -45deg, #1663F6, #1663F6 4px, #60A5FA 4px, #60A5FA 7px
+  );
+}
+.stripe-pink {
+  background-image: repeating-linear-gradient(
+    -45deg, #F72585, #F72585 4px, #FB7185 4px, #FB7185 7px
+  );
+}
+.stripe-indigo {
+  background-image: repeating-linear-gradient(
+    -45deg, #2318C7, #2318C7 4px, #818CF8 4px, #818CF8 7px
+  );
+}
+
+/* Streamlit bordered containers styled as white Bento cards (Streamlit 1.68 real DOM path!) */
+[data-testid="stVerticalBlockBorderWrapper"],
+div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stLayoutWrapper"] > div[data-testid="stVerticalBlock"] {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-soft) !important;
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--shadow-card) !important;
+  padding: 18px 20px !important;
+}
+
+/* Equal-height alignment for cards sharing the same row */
+div[data-testid="stHorizontalBlock"]:has(.b-card),
+div[data-testid="stHorizontalBlock"]:has(.gauge-card),
+div[data-testid="stHorizontalBlock"]:has(.insight-card),
+div[data-testid="stHorizontalBlock"]:has([data-testid="stLayoutWrapper"] > [data-testid="stVerticalBlock"]) {
+  align-items: stretch !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.b-card) > div[data-testid="stColumn"],
+div[data-testid="stHorizontalBlock"]:has(.gauge-card) > div[data-testid="stColumn"],
+div[data-testid="stHorizontalBlock"]:has(.insight-card) > div[data-testid="stColumn"],
+div[data-testid="stHorizontalBlock"]:has([data-testid="stLayoutWrapper"] > [data-testid="stVerticalBlock"]) > div[data-testid="stColumn"] {
+  display: flex !important;
+  flex-direction: column !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.b-card) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"],
+div[data-testid="stHorizontalBlock"]:has(.gauge-card) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"],
+div[data-testid="stHorizontalBlock"]:has(.insight-card) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"],
+div[data-testid="stHorizontalBlock"]:has([data-testid="stLayoutWrapper"] > [data-testid="stVerticalBlock"]) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] {
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.b-card) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > [data-testid="stElementContainer"]:has(.b-card),
+div[data-testid="stHorizontalBlock"]:has(.gauge-card) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > [data-testid="stElementContainer"]:has(.gauge-card),
+div[data-testid="stHorizontalBlock"]:has(.insight-card) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > [data-testid="stElementContainer"]:has(.insight-card),
+div[data-testid="stHorizontalBlock"]:has(.b-card) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > [data-testid="stElementContainer"]:has(.b-card) > div,
+div[data-testid="stHorizontalBlock"]:has(.gauge-card) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > [data-testid="stElementContainer"]:has(.gauge-card) > div,
+div[data-testid="stHorizontalBlock"]:has(.insight-card) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > [data-testid="stElementContainer"]:has(.insight-card) > div,
+div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stLayoutWrapper"] {
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+}
+div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stLayoutWrapper"] > div[data-testid="stVerticalBlock"] {
+  flex: 1 1 auto !important;
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.b-card) .b-card,
+div[data-testid="stHorizontalBlock"]:has(.gauge-card) .gauge-card {
+  height: 100% !important;
+  margin-bottom: 0 !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.b-card) .b-card-tight {
+  margin-bottom: 0 !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.insight-card) .insight-card {
+  height: 100% !important;
+  flex: 1 1 auto !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.b-card) .arc-inner {
+  flex: 1 1 auto !important;
+}
+/* Keep internal Streamlit spacer neutral on card rows */
+div[data-testid="stHorizontalBlock"]:has(.b-card) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"],
+div[data-testid="stHorizontalBlock"]:has(.gauge-card) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] {
+  margin-bottom: 0 !important;
+}
+/* Ensure nested fee-trend white box doesn't inherit outer card border or stretch */
+.st-key-fee_trend_inner,
+.st-key-fee_trend_inner > div[data-testid="stVerticalBlock"] {
+  background: #FFFFFF !important;
+  border: 1px solid var(--border-inner) !important;
+  box-shadow: none !important;
+  border-radius: 16px !important;
+  flex: 0 0 auto !important;
+  height: auto !important;
+}
+/* Keep consistent vertical gap between stacked card rows */
+div[data-testid="stMainBlockContainer"] > div > div[data-testid="stVerticalBlock"] {
+  gap: 1rem !important;
+}
+/* Avoid double bottom margins on standalone cards inside main stack */
+div[data-testid="stMainBlockContainer"] .b-card,
+div[data-testid="stMainBlockContainer"] .gauge-card {
+  margin-bottom: 0 !important;
+}
+
+/* Peak floating pill */
+.peak-pill {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-main);
+  background: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+/* Gradient Insight Card (matching reference Insights tile) */
+.insight-card {
+  background:
+    radial-gradient(circle at 86% 14%, rgba(251, 146, 60, 0.88) 0%, rgba(247, 37, 133, 0.55) 32%, transparent 64%),
+    linear-gradient(145deg, #2318C7 0%, #1663F6 52%, #0F172A 100%);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: var(--radius-card);
+  box-shadow: 0 4px 16px rgba(35, 24, 199, 0.14), 0 1px 3px rgba(15, 23, 42, 0.04);
+  padding: 22px 24px 18px 24px;
+  color: #FFFFFF;
+  min-height: 256px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.insight-pill {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  padding: 4px 11px;
+  border-radius: 999px;
+  width: fit-content;
+}
+.insight-num {
+  font-family: var(--font-mono-num) !important;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(2.2rem, 2.95vw, 2.95rem);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+  color: #FFFFFF;
+  margin-top: 14px;
+}
+.insight-unit {
+  font-size: 1rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+  margin-top: 4px;
+}
+.insight-copy {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.86);
+  margin-top: 10px;
+}
+
+/* Decision page lines & short rows */
+.decision-line {
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+  padding: 15px 20px;
+  margin-bottom: 12px !important;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.98rem;
+  color: var(--text-main);
+}
+.decision-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #111827;
+  color: #FFFFFF;
+  font-size: 0.82rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.note-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  font-size: 0.88rem;
+  line-height: 1.42;
+  color: #1F2937;
+}
+.note-row:last-child { border-bottom: none; }
+.dot-marker {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+/* Pre-launch notice banner */
+.pre-banner {
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  border-radius: 14px;
+  padding: 10px 16px;
+  color: #92400E;
+  font-size: 0.86rem;
+  margin-bottom: 14px;
+}
+
+/* Clean wrapped tables */
+.clean-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  background: transparent;
+}
+.clean-table th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 9px 10px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.10);
+}
+.clean-table td {
+  padding: 10px 10px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.055);
+  color: var(--text-main);
+  vertical-align: top;
+}
+.clean-table tr:last-child td { border-bottom: none; }
+.clean-table th.num {
+  text-align: right;
+  white-space: nowrap;
+}
+.clean-table td.num {
+  text-align: right;
+  font-family: var(--font-mono-num) !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.clean-table .loss { color: var(--loss-red); font-weight: 500; }
+.clean-table .gain { color: var(--green); font-weight: 500; }
+
+/* Scoped styles ONLY for the two reference-style cards:
+   1) Gross GMV by city (semicircle arc)   2) Fee test trend (white inner card) */
+.arc-inner {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 10px 2px 6px 2px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 6px;
+}
+.arc-svg-wrap {
+  position: relative;
+  flex: 0 0 198px;
+  width: 198px;
+  max-width: 100%;
+}
+.arc-center {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 47%;
+  text-align: center;
+  pointer-events: none;
+}
+.arc-total {
+  font-family: var(--font-mono-num) !important;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.32rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: #0F172A;
+  line-height: 1.15;
+}
+.arc-sub {
+  font-size: 0.72rem;
+  color: #6B7280;
+  margin-top: 3px;
+}
+.arc-legend {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.arc-leg-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+.arc-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.arc-name {
+  color: #374151;
+  font-weight: 500;
+}
+.arc-leader {
+  flex: 1 1 auto;
+  border-bottom: 1.5px dotted #CBD5E1;
+  min-width: 12px;
+  margin: 0 2px;
+  transform: translateY(-1px);
+}
+.arc-val {
+  color: #0F172A;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.st-key-fee_trend_inner {
+  background: #FFFFFF !important;
+  border: 1px solid var(--border-inner) !important;
+  border-radius: 16px !important;
+  padding: 6px 8px 2px 8px !important;
+  margin-top: 4px !important;
+}
+.st-key-fee_trend_inner [data-testid="stVerticalBlockBorderWrapper"] {
+  background: #FFFFFF !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+@media (max-width: 1120px) {
+  .arc-inner { flex-direction: column; align-items: stretch; gap: 10px; }
+  .arc-svg-wrap { margin: 0 auto; }
+}
+
+/* Scoped styles ONLY for the three Moveon-inspired additions:
+   1) Decision city gauges   2) Soft-row City table w/ status pills   3) Drill-down city selector strip */
+.gauge-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  border-radius: 20px;
+  box-shadow: var(--shadow-card);
+  padding: 18px 18px 16px 18px;
+  margin-bottom: 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+}
+.gauge-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 2px;
+  text-align: left;
+}
+.gauge-city {
+  font-size: 18px;
+  font-weight: 500;
+  color: #0F172A;
+  letter-spacing: -0.015em;
+}
+.gauge-sub {
+  font-size: 0.72rem;
+  color: #6B7280;
+  text-align: left;
+  margin-bottom: 8px;
+}
+.gauge-svg-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 210px;
+  margin: 0 auto;
+}
+.gauge-center {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  text-align: center;
+  pointer-events: none;
+}
+.gauge-val {
+  font-family: var(--font-mono-num) !important;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.55rem;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  color: #0F172A;
+  line-height: 1.1;
+}
+.gauge-unit {
+  font-size: 0.70rem;
+  color: #6B7280;
+  margin-top: 2px;
+}
+.gauge-be-note {
+  font-size: 0.72rem;
+  color: #6B7280;
+  margin: 6px 0 10px 0;
+}
+.status-pill {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.pill-keep {
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803D;
+}
+.pill-trial {
+  background: rgba(217, 119, 6, 0.13);
+  color: #B45309;
+}
+.pill-pause {
+  background: rgba(220, 38, 38, 0.11);
+  color: #DC2626;
+}
+
+/* Soft floating-row "Orders"-style table (Decision city table) */
+.soft-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+.soft-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 8px;
+  font-size: 0.85rem;
+}
+.soft-table th {
+  text-align: left;
+  font-weight: 500;
+  color: #6B7280;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 2px 14px 4px 14px;
+}
+.soft-table td {
+  background: #FFFFFF;
+  padding: 13px 14px;
+  color: #0F172A;
+  border-top: 1px solid rgba(15, 23, 42, 0.05);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+  vertical-align: middle;
+}
+.soft-table td:first-child {
+  border-left: 1px solid rgba(15, 23, 42, 0.05);
+  border-top-left-radius: 14px;
+  border-bottom-left-radius: 14px;
+  font-weight: 500;
+}
+.soft-table td:last-child {
+  border-right: 1px solid rgba(15, 23, 42, 0.05);
+  border-top-right-radius: 14px;
+  border-bottom-right-radius: 14px;
+}
+.soft-table th.num {
+  text-align: right;
+  white-space: nowrap;
+}
+.soft-table td.num {
+  text-align: right;
+  font-family: var(--font-mono-num) !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.soft-table .loss { color: #DC2626; font-weight: 500; }
+.soft-table .gain { color: #16A34A; font-weight: 500; }
+
+/* Drill-down city selector card strip (styled via real Streamlit button wrappers) */
+[class*="st-key-dd_city_"] button {
+  background: #FFFFFF !important;
+  border: 1px solid var(--border-soft) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--shadow-card) !important;
+  padding: 14px 16px !important;
+  text-align: left !important;
+  justify-content: flex-start !important;
+  align-items: flex-start !important;
+  min-height: 82px !important;
+  height: 100% !important;
+  width: 100% !important;
+  color: #0F172A !important;
+  white-space: pre-line !important;
+  transition: all 0.15s ease !important;
+}
+[class*="st-key-dd_city_"] button > div {
+  width: 100% !important;
+  text-align: left !important;
+  justify-content: flex-start !important;
+  align-items: flex-start !important;
+}
+[class*="st-key-dd_city_"] button p {
+  width: 100% !important;
+  text-align: left !important;
+  line-height: 1.42 !important;
+  font-size: 0.86rem !important;
+  color: #374151 !important;
+  margin: 0 !important;
+  white-space: pre-line !important;
+}
+[class*="st-key-dd_city_"] button:hover {
+  border-color: rgba(22, 99, 246, 0.35) !important;
+  background: #FFFFFF !important;
+}
+[class*="st-key-dd_city_active_"] button {
+  background: #FFFFFF !important;
+  border: 2px solid #1663F6 !important;
+  box-shadow: 0 6px 18px rgba(22, 99, 246, 0.14) !important;
+}
+[class*="st-key-dd_city_active_"] button p {
+  color: #0F172A !important;
+}
+
+/* Responsive tuning for narrow screens (stack columns cleanly at <= 960px, no mid-word breaks!) */
+@media (max-width: 960px) {
+  [data-testid="stMainBlockContainer"], .main .block-container {
+    padding-left: 0.9rem !important;
+    padding-right: 0.9rem !important;
+  }
+  [data-testid="stHorizontalBlock"] {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+  [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+    flex: 1 1 46% !important;
+    min-width: 240px !important;
+  }
+  .big-num { font-size: 1.85rem !important; }
+  .med-num { font-size: 1.45rem !important; }
+  .page-title { font-size: 1.6rem !important; }
+  .b-card { padding: 15px 16px; }
+  .b-card-tight { min-height: 132px; }
+  .insight-card { min-height: auto; }
+  [class*="st-key-nav_"] button {
+    font-size: 0.82rem !important;
+    padding: 0.35rem 0.7rem !important;
+  }
+  .clean-table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .st-key-econ_top [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+    flex: 1 1 100% !important;
+    min-width: 100% !important;
+  }
+}

@@ -1,0 +1,19 @@
+# Raw downloaded data (large, keep out of git)
+data/raw/
+data/processed/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets
+.streamlit/secrets.toml
+.env
+
+# OS
+.DS_Store
+Thumbs.db

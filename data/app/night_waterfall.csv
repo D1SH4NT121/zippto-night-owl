@@ -1,0 +1,8 @@
+step,value,kind,total
+Goods margin,99.29,plus,99.29
+Delivery fee,11.58,plus,110.87
+Rider,-58.0,minus,52.87
+Packaging,-7.0,minus,45.87
+Before store cost,45.87,subtotal,45.87
+Store cost,-70.23,minus,-24.36
+Final margin,-24.36,final,-24.36

@@ -1,0 +1,3 @@
+day_or_night,placed_orders,delivered_orders,cancelled_orders,refunded_orders,gross_gmv,net_gmv,discount_delivered,refund_gmv,delivery_fee_rev,net_revenue,rider_cost,packaging_cost,cm_pre_total,night_store_cost,cm_post_total,aov_gross,aov_net,avg_fee,net_rev_per_deliv,rider_per_deliv,pkg_per_deliv,cm_pre_per_deliv,night_cost_per_deliv,cm_post_per_deliv
+Day (06-00),295046,287638,7408,8648,165691051.94,162695496.77,3389281.87,-2995555.17,4314570.0,39361937.28,10013076.0,2013466.0,27335395.28,0.0,27335395.28,576.04,565.63,15.0,136.85,34.81,7.0,95.03,0.0,95.03
+Night (00-04),30596,29343,1253,1357,13940154.26,13561155.98,318078.94,-378998.28,339725.0,3253201.95,1701894.0,205401.0,1345906.95,2060800.0,-714893.05,475.08,462.16,11.58,110.87,58.0,7.0,45.87,70.23,-24.36

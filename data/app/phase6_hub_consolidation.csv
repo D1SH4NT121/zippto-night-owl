@@ -1,0 +1,13 @@
+city,hub_stores,volume_retained_pct,deliv_per_hub_night,breakeven_per_hub_night,fixed_cost_4wk_inr,projected_cm_post_4wk_inr,breaks_even
+Gurugram,2,100,42.26,39.5,128800.0,8847.67,True
+Gurugram,2,85,35.92,39.5,128800.0,-11799.48,False
+Gurugram,2,70,29.58,39.5,128800.0,-32446.63,False
+Gurugram,1,100,84.51,39.5,64400.0,73247.67,True
+Gurugram,1,85,71.83,39.5,64400.0,52600.52,True
+Gurugram,1,70,59.16,39.5,64400.0,31953.37,True
+Hyderabad,2,100,43.37,37.4,128800.0,20565.05,True
+Hyderabad,2,85,36.86,37.4,128800.0,-1839.71,False
+Hyderabad,2,70,30.36,37.4,128800.0,-24244.47,False
+Hyderabad,1,100,86.74,37.4,64400.0,84965.05,True
+Hyderabad,1,85,73.73,37.4,64400.0,62560.29,True
+Hyderabad,1,70,60.72,37.4,64400.0,40155.53,True

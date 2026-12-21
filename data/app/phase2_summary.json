@@ -1,0 +1,64 @@
+{
+  "seed": 42,
+  "cost_sheet": {
+    "gross_margin_on_goods": 0.22,
+    "packaging_cost_per_order": 7.0,
+    "night_store_cost_per_store_per_night_inr": 2300.0,
+    "notes": "Net revenue = 22% of (GMV - discount) + delivery fee. Night store cost applies to night-enabled stores for every night (00:00-04:00 IST) since launch, spread over that store-night's orders."
+  },
+  "gmv_definition": "Excludes CANCELLED orders. Gross GMV = delivered orders' gmv. Net GMV = Gross GMV + refund_gmv (net of refunds).",
+  "gmv_totals_canonical": {
+    "delivered_orders": 316981,
+    "cancelled_orders": 8661,
+    "placed_orders": 325642,
+    "gross_gmv_inr": 179631206.2,
+    "refund_gmv_inr": -3374553.45,
+    "net_gmv_inr": 176256652.75,
+    "cancelled_order_value_excluded_inr": 4844611.57
+  },
+  "primary_rule": {
+    "cancelled": "No revenue, no rider cost, no packaging cost.",
+    "refunded": "net_revenue = 22% * (GMV - discount - |refund|) + delivery_fee; rider and packaging still apply.",
+    "night_store_cost": "Rs 2,300 per night-enabled store-night since 2026-09-28 (incl. 0-order nights in total), spread over delivered night orders.",
+    "hour_bands": [
+      "Night (00-04)",
+      "Morning (06-11)",
+      "Midday (11-17)",
+      "Evening (17-22)",
+      "Late Evening (22-00)"
+    ]
+  },
+  "store_nights": {
+    "night_enabled_stores": 16,
+    "post_launch_nights": 56,
+    "total_store_nights": 896,
+    "zero_placed_store_nights": 0,
+    "zero_delivered_store_nights": 0,
+    "total_night_store_cost_inr": 2060800.0,
+    "unallocated_zero_night_cost_inr": 0.0,
+    "avg_placed_per_store_night": 34.15,
+    "avg_deliv_per_store_night": 32.75,
+    "night_delivery_rate": 0.959
+  },
+  "headline_totals": {
+    "overall_net_revenue_inr": 42615139.23,
+    "overall_cm_pre_inr": 28681302.23,
+    "overall_cm_post_inr": 26620502.23,
+    "day_delivered_orders": 287638,
+    "day_cm_per_deliv_inr": 95.03,
+    "day_cm_total_inr": 27335395.28,
+    "night_delivered_orders": 29343,
+    "night_cm_pre_per_deliv_inr": 45.87,
+    "night_cm_pre_total_inr": 1345906.95,
+    "night_cost_per_deliv_inr": 70.23,
+    "night_cm_post_per_deliv_inr": -24.36,
+    "night_cm_post_total_inr": -714893.05,
+    "night_cm_pre_ex_fee_per_deliv_inr": 34.29,
+    "required_cm_pre_per_deliv_at_actual_vol_inr": 70.23,
+    "breakeven_fee_at_actual_vol_inr": 35.94
+  },
+  "robustness": {
+    "night_always_negative_post_fixed_cost": true,
+    "night_always_positive_pre_fixed_cost": true
+  }
+}
