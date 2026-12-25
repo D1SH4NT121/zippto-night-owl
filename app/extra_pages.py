@@ -434,9 +434,10 @@ def render_ai_analyst(data: dict) -> None:
     resp = st.session_state.get("ai_last_resp")
     if resp:
         badge_txt = {"ok": "Verified", "blocked": "Security blocked", "insufficient_data": "Insufficient data"}.get(resp["status"], resp["status"])
+        mode_tag = "Live AI" if resp.get("llm_verified") else ("Verified local analytics" if resp["status"] == "ok" else badge_txt)
         st.markdown(
             f"<div class='b-card'>"
-            f"<div class='b-card-head'><h3 class='b-card-title'>Grounded Answer</h3><span class='b-badge'>{badge_txt} · {resp['latency_ms']:.1f} ms</span></div>"
+            f"<div class='b-card-head'><h3 class='b-card-title'>Grounded Answer</h3><span class='b-badge'>{badge_txt} · {mode_tag} · {resp['latency_ms']:.1f} ms</span></div>"
             f"<div style='font-size:1.02rem;color:#0F172A;line-height:1.5;margin-bottom:8px;'><strong>{resp['answer']}</strong></div>"
             + (f"<div class='num-label' style='margin-bottom:4px;'><strong>Business interpretation:</strong> {resp['interpretation']}</div>" if resp.get("interpretation") else "")
             + f"<div class='num-label'><strong>Date range:</strong> {resp['date_range']} &nbsp;·&nbsp; <strong>Source:</strong> <code>{resp['source'] or 'Guardrail'}</code> &nbsp;·&nbsp; <strong>Scenario:</strong> {resp['accounting_scenario']}</div>"
