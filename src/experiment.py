@@ -241,7 +241,7 @@ def run_randomisation_checks(cust: pd.DataFrame) -> dict[str, Any]:
                 "treatment_mean": round(w["mean_t"], 4),
                 "diff_t_minus_c": round(w["diff"], 4),
                 "smd": round(smd(yt, yc), 4),
-                "p_value": round(w["p_value"], 4),
+                "p_value": float(w["p_value"]),
             }
         )
     # Ratio metrics for pre-period balance: AOV and margin per delivered order
@@ -423,7 +423,7 @@ def run_experiment_metrics(cust: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFra
                     "diff": round(w["diff"], 4),
                     "ci_low": round(w["ci_low"], 4),
                     "ci_high": round(w["ci_high"], 4),
-                    "p_value": round(w["p_value"], 4),
+                    "p_value": float(w["p_value"]),
                 }
             )
     city_sub_df = pd.DataFrame(sub_rows)
@@ -514,7 +514,7 @@ def run_novelty_analysis(orders: pd.DataFrame, exp: pd.DataFrame) -> tuple[pd.Da
             "wls_p_value": round(float(wls.pvalues[1]), 4),
             "cluster_ols_slope_per_week": round(float(ols_cl.params["t_x_wk"]), 5),
             "cluster_ols_se": round(float(ols_cl.bse["t_x_wk"]), 5),
-            "cluster_ols_p_value": round(float(ols_cl.pvalues["t_x_wk"]), 4),
+            "cluster_ols_p_value": float(ols_cl.pvalues["t_x_wk"]),
         }
     return wk_df, trend_results
 
@@ -609,8 +609,8 @@ def run_night_launch_did(orders: pd.DataFrame, stores: pd.DataFrame) -> tuple[pd
                 "se_store_cluster": round(float(mod.bse["did"]), 2),
                 "ci_low": round(float(ci_lo), 2),
                 "ci_high": round(float(ci_hi), 2),
-                "p_value": round(float(mod.pvalues["did"]), 6),
-                "fe_p_value": round(float(mod_fe.pvalues["did"]), 6),
+                "p_value": float(mod.pvalues["did"]),
+                "fe_p_value": float(mod_fe.pvalues["did"]),
             }
         )
     did_df = pd.DataFrame(did_rows)
@@ -759,13 +759,17 @@ def run_phase4() -> None:
         return "\n".join(lines)
 
     # Compact headline table (CUPED / Delta)
+    try:
+        from src.accounting import fmt_pvalue
+    except ImportError:
+        from accounting import fmt_pvalue
     fmt_eff = effects_df.copy()
     for c in ["control", "treatment", "diff", "ci_low", "ci_high", "boot_ci_low", "boot_ci_high"]:
         fmt_eff[c] = fmt_eff[c].round(3)
     fmt_eff["rel_pct"] = fmt_eff["rel_pct"].round(2)
     fmt_eff["var_red_pct"] = fmt_eff["var_red_pct"].round(2)
     for c in ["p_raw", "q_bh_fdr", "p_bonferroni"]:
-        fmt_eff[c] = fmt_eff[c].round(4)
+        fmt_eff[c] = fmt_eff[c].map(fmt_pvalue)
 
     # Dynamic values for fixed-cost allocation explanation (never hardcoded!)
     fc_assigned_per_cust = float(cust["night_fixed_assigned_share"].iloc[0])
@@ -786,8 +790,8 @@ def run_phase4() -> None:
         f"- **Zero delivered orders in post-launch**: `{zero_all:,}` overall | `{zero_day:,}` day | `{zero_night:,}` night (all included in denominators!).",
         f"- **Conversion definition** *(no session data exists)*: `%` of assigned customers with `≥ 1` **delivered** order in the post-launch window (`2026-09-28` to `2026-11-22`).",
         "- **How fixed night store cost (`₹2,060,800.00`) is allocated to each group**:",
-        f"  - **Preferred for causal comparison (`assigned share`)**: split evenly per assigned customer (`₹2,060,800 / 42,000 = ₹{fc_assigned_per_cust:.2f}` each). Because night stores remain open regardless of which group a customer is in, fixed rent does *not* vary with treatment — so it cancels out cleanly in `T − C`.",
-        f"  - **Shown for transparency (`order alloc`)**: spreading each store-night's `₹2,300` over delivered orders gives `free_delivery` a higher allocated rent share (`₹{fc_ord_t:.2f}/cust` vs `₹{fc_ord_c:.2f}/cust`) *purely because it placed more orders* — that penalises the winning arm and should NOT be used for causal incremental profit.",
+        f"  - **Preferred for causal comparison (`assigned share`)**: split evenly per assigned customer (`₹2,060,800 / 42,000 = ₹{fc_assigned_per_cust:.2f}` each). Because night stores remain open regardless of which group a customer is in, fixed store cost does *not* vary with treatment — so it cancels out cleanly in `T − C`.",
+        f"  - **Shown for transparency (`order alloc`)**: spreading each store-night's `₹2,300` over delivered orders gives `free_delivery` a higher allocated store-cost share (`₹{fc_ord_t:.2f}/cust` vs `₹{fc_ord_c:.2f}/cust`) *purely because it placed more orders* — that penalises the winning arm and should NOT be used for causal incremental profit.",
         "",
         "### 1A. Randomisation & Balance Checks",
         f"- **Sample Ratio Mismatch (SRM)**: `{n_t:,}` vs `{n_c:,}` (`{rand_checks['srm']['share_free_delivery_pct']:.3f}%` treatment vs 50% expected); `χ² = {rand_checks['srm']['chi2']:.4f}`, **`p = {rand_checks['srm']['p_value']:.4f}`** → {'PASS (no SRM)' if rand_checks['srm']['pass_alpha_0_01'] else 'FAIL (SRM detected)'}.",
@@ -814,8 +818,8 @@ def run_phase4() -> None:
     for k, v in trend_res.items():
         md.append(
             f"- `{k}`: W1–2 avg = `{v['w1_2_avg_diff']:+.4f}`, W7–8 avg = `{v['w7_8_avg_diff']:+.4f}` | "
-            f"WLS slope = `{v['wls_slope_per_week']:+.5f}` (`p = {v['wls_p_value']:.4f}`) | "
-            f"Clustered OLS slope = `{v['cluster_ols_slope_per_week']:+.5f}` (`p = {v['cluster_ols_p_value']:.4f}`)"
+            f"WLS slope = `{v['wls_slope_per_week']:+.5f}` (`p = {fmt_pvalue(v['wls_p_value'])}`) | "
+            f"Clustered OLS slope = `{v['cluster_ols_slope_per_week']:+.5f}` (`p = {fmt_pvalue(v['cluster_ols_p_value'])}`)"
         )
 
     md += [

@@ -11,8 +11,8 @@ Two **separate** causal questions:
 - **Zero delivered orders in post-launch**: `4,420` overall | `5,648` day | `33,032` night (all included in denominators!).
 - **Conversion definition** *(no session data exists)*: `%` of assigned customers with `≥ 1` **delivered** order in the post-launch window (`2026-09-28` to `2026-11-22`).
 - **How fixed night store cost (`₹2,060,800.00`) is allocated to each group**:
-  - **Preferred for causal comparison (`assigned share`)**: split evenly per assigned customer (`₹2,060,800 / 42,000 = ₹49.07` each). Because night stores remain open regardless of which group a customer is in, fixed rent does *not* vary with treatment — so it cancels out cleanly in `T − C`.
-  - **Shown for transparency (`order alloc`)**: spreading each store-night's `₹2,300` over delivered orders gives `free_delivery` a higher allocated rent share (`₹52.40/cust` vs `₹45.70/cust`) *purely because it placed more orders* — that penalises the winning arm and should NOT be used for causal incremental profit.
+  - **Preferred for causal comparison (`assigned share`)**: split evenly per assigned customer (`₹2,060,800 / 42,000 = ₹49.07` each). Because night stores remain open regardless of which group a customer is in, fixed store cost does *not* vary with treatment — so it cancels out cleanly in `T − C`.
+  - **Shown for transparency (`order alloc`)**: spreading each store-night's `₹2,300` over delivered orders gives `free_delivery` a higher allocated store-cost share (`₹52.40/cust` vs `₹45.70/cust`) *purely because it placed more orders* — that penalises the winning arm and should NOT be used for causal incremental profit.
 
 ### 1A. Randomisation & Balance Checks
 - **Sample Ratio Mismatch (SRM)**: `21,098` vs `20,902` (`50.233%` treatment vs 50% expected); `χ² = 0.9147`, **`p = 0.3389`** → PASS (no SRM).
@@ -41,18 +41,18 @@ Two **separate** causal questions:
 ### 1C. Full Treatment Effects (Night, Day & Overall)
 | segment | metric | method | control | treatment | diff | rel_pct | ci_low | ci_high | p_raw | q_bh_fdr | p_bonferroni | var_red_pct |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Night (00-04) | CM pre fixed / assigned cust (Rs) | Welch t-test (unadj) | 38.4420 | 25.7080 | -12.7340 | -33.1300 | -14.3470 | -11.1210 | 0.0000 | — | — | 0.0000|
-| Night (00-04) | CM pre fixed / assigned cust (Rs) | CUPED (cov=pre_cm_pre) | 38.4400 | 25.7110 | -12.7290 | -33.1100 | -14.3420 | -11.1160 | 0.0000 | 0.0000 | 0.0000 | 0.0100|
-| Night (00-04) | CM post fixed [assigned share] / cust (Rs) | Welch t-test (unadj) | -10.6240 | -23.3590 | -12.7340 | -119.8600 | -14.3470 | -11.1210 | 0.0000 | — | — | 0.0000|
-| Night (00-04) | CM post fixed [assigned share] / cust (Rs) | CUPED (cov=pre_cm_pre) | -10.6270 | -23.3560 | -12.7290 | -119.7800 | -14.3420 | -11.1160 | 0.0000 | — | — | 0.0100|
-| Night (00-04) | CM post fixed [order alloc] / cust (Rs) | Welch t-test (unadj) | -7.2620 | -26.6900 | -19.4280 | -267.5300 | -20.8070 | -18.0480 | 0.0000 | — | — | 0.0000|
-| Night (00-04) | CM post fixed [order alloc] / cust (Rs) | CUPED (cov=pre_cm_pre) | -7.2630 | -26.6890 | -19.4270 | -267.4900 | -20.8060 | -18.0470 | 0.0000 | — | — | 0.0000|
+| Night (00-04) | CM pre fixed / assigned cust (Rs) | Welch t-test (unadj) | 38.4420 | 25.7080 | -12.7340 | -33.1300 | -14.3470 | -11.1210 | 7.31e-54 | — | — | 0.0000|
+| Night (00-04) | CM pre fixed / assigned cust (Rs) | CUPED (cov=pre_cm_pre) | 38.4400 | 25.7110 | -12.7290 | -33.1100 | -14.3420 | -11.1160 | 7.99e-54 | 5.99e-53 | 1.20e-52 | 0.0100|
+| Night (00-04) | CM post fixed [assigned share] / cust (Rs) | Welch t-test (unadj) | -10.6240 | -23.3590 | -12.7340 | -119.8600 | -14.3470 | -11.1210 | 7.31e-54 | — | — | 0.0000|
+| Night (00-04) | CM post fixed [assigned share] / cust (Rs) | CUPED (cov=pre_cm_pre) | -10.6270 | -23.3560 | -12.7290 | -119.7800 | -14.3420 | -11.1160 | 7.99e-54 | — | — | 0.0100|
+| Night (00-04) | CM post fixed [order alloc] / cust (Rs) | Welch t-test (unadj) | -7.2620 | -26.6900 | -19.4280 | -267.5300 | -20.8070 | -18.0480 | 5.10e-166 | — | — | 0.0000|
+| Night (00-04) | CM post fixed [order alloc] / cust (Rs) | CUPED (cov=pre_cm_pre) | -7.2630 | -26.6890 | -19.4270 | -267.4900 | -20.8060 | -18.0470 | 5.34e-166 | — | — | 0.0000|
 | Night (00-04) | Conversion (>=1 deliv order) | Welch t-test (unadj) | 0.2120 | 0.2150 | 0.0040 | 1.6700 | -0.0040 | 0.0110 | 0.3773 | — | — | 0.0000|
 | Night (00-04) | Conversion (>=1 deliv order) | CUPED (cov=pre_conv_deliv) | 0.2120 | 0.2150 | 0.0030 | 1.6300 | -0.0040 | 0.0110 | 0.3877 | 0.5286 | 1.0000 | 0.0000|
-| Night (00-04) | Delivered orders / assigned cust | Welch t-test (unadj) | 0.6500 | 0.7470 | 0.0970 | 14.8500 | 0.0670 | 0.1260 | 0.0000 | — | — | 0.0000|
-| Night (00-04) | Delivered orders / assigned cust | CUPED (cov=pre_deliv_orders) | 0.6500 | 0.7470 | 0.0970 | 14.8600 | 0.0670 | 0.1260 | 0.0000 | 0.0000 | 0.0000 | 0.0100|
+| Night (00-04) | Delivered orders / assigned cust | Welch t-test (unadj) | 0.6500 | 0.7470 | 0.0970 | 14.8500 | 0.0670 | 0.1260 | 1.66e-10 | — | — | 0.0000|
+| Night (00-04) | Delivered orders / assigned cust | CUPED (cov=pre_deliv_orders) | 0.6500 | 0.7470 | 0.0970 | 14.8600 | 0.0670 | 0.1260 | 1.64e-10 | 6.15e-10 | 2.46e-09 | 0.0100|
 | Night (00-04) | AOV gross (Rs / deliv order) | Delta method (+2000 boot) | 474.5430 | 475.5360 | 0.9930 | 0.2100 | -4.2060 | 6.1930 | 0.7081 | 0.7372 | 1.0000 | —|
-| Night (00-04) | CM pre fixed (Rs / deliv order) | Delta method (+2000 boot) | 59.1300 | 34.4290 | -24.7010 | -41.7700 | -25.8620 | -23.5410 | 0.0000 | 0.0000 | 0.0000 | —|
+| Night (00-04) | CM pre fixed (Rs / deliv order) | Delta method (+2000 boot) | 59.1300 | 34.4290 | -24.7010 | -41.7700 | -25.8620 | -23.5410 | < 1e-300 | < 1e-300 | < 1e-300 | —|
 | Day (06-00) | CM / assigned cust (Rs) | Welch t-test (unadj) | 323.6760 | 328.6570 | 4.9810 | 1.5400 | -0.9870 | 10.9500 | 0.1019 | — | — | 0.0000|
 | Day (06-00) | CM / assigned cust (Rs) | CUPED (cov=pre_cm_pre) | 322.9610 | 329.3650 | 6.4040 | 1.9800 | 1.4090 | 11.4000 | 0.0120 | 0.0300 | 0.1797 | 29.9500|
 | Day (06-00) | Conversion (>=1 deliv order) | Welch t-test (unadj) | 0.8650 | 0.8660 | 0.0000 | 0.0500 | -0.0060 | 0.0070 | 0.9049 | — | — | 0.0000|
@@ -65,14 +65,14 @@ Two **separate** causal questions:
 | Overall | CM pre fixed / assigned cust (Rs) | CUPED (cov=pre_cm_pre) | 361.4010 | 355.0760 | -6.3250 | -1.7500 | -11.5660 | -1.0840 | 0.0180 | 0.0386 | 0.2702 | 28.1300|
 | Overall | CM post fixed [assigned share] / cust (Rs) | Welch t-test (unadj) | 313.0510 | 305.2990 | -7.7530 | -2.4800 | -13.9340 | -1.5710 | 0.0140 | — | — | 0.0000|
 | Overall | CM post fixed [assigned share] / cust (Rs) | CUPED (cov=pre_cm_pre) | 312.3340 | 306.0090 | -6.3250 | -2.0300 | -11.5660 | -1.0840 | 0.0180 | — | — | 28.1300|
-| Overall | CM post fixed [order alloc] / cust (Rs) | Welch t-test (unadj) | 316.4140 | 301.9670 | -14.4460 | -4.5700 | -20.5790 | -8.3140 | 0.0000 | — | — | 0.0000|
-| Overall | CM post fixed [order alloc] / cust (Rs) | CUPED (cov=pre_cm_pre) | 315.6980 | 302.6760 | -13.0220 | -4.1200 | -18.2110 | -7.8340 | 0.0000 | — | — | 28.4000|
+| Overall | CM post fixed [order alloc] / cust (Rs) | Welch t-test (unadj) | 316.4140 | 301.9670 | -14.4460 | -4.5700 | -20.5790 | -8.3140 | 3.90e-06 | — | — | 0.0000|
+| Overall | CM post fixed [order alloc] / cust (Rs) | CUPED (cov=pre_cm_pre) | 315.6980 | 302.6760 | -13.0220 | -4.1200 | -18.2110 | -7.8340 | 8.72e-07 | — | — | 28.4000|
 | Overall | Conversion (>=1 deliv order) | Welch t-test (unadj) | 0.8950 | 0.8950 | 0.0000 | 0.0500 | -0.0050 | 0.0060 | 0.8909 | — | — | 0.0000|
 | Overall | Conversion (>=1 deliv order) | CUPED (cov=pre_conv_deliv) | 0.8960 | 0.8940 | -0.0020 | -0.2000 | -0.0080 | 0.0040 | 0.5282 | 0.6094 | 1.0000 | 5.7200|
 | Overall | Delivered orders / assigned cust | Welch t-test (unadj) | 4.0710 | 4.2010 | 0.1290 | 3.1700 | 0.0640 | 0.1950 | 0.0001 | — | — | 0.0000|
-| Overall | Delivered orders / assigned cust | CUPED (cov=pre_deliv_orders) | 4.0690 | 4.2030 | 0.1330 | 3.2800 | 0.0790 | 0.1870 | 0.0000 | 0.0000 | 0.0000 | 32.3100|
+| Overall | Delivered orders / assigned cust | CUPED (cov=pre_deliv_orders) | 4.0690 | 4.2030 | 0.1330 | 3.2800 | 0.0790 | 0.1870 | 1.31e-06 | 3.92e-06 | 1.96e-05 | 32.3100|
 | Overall | AOV gross (Rs / deliv order) | Delta method (+2000 boot) | 558.1480 | 558.5880 | 0.4400 | 0.0800 | -2.1330 | 3.0140 | 0.7372 | 0.7372 | 1.0000 | —|
-| Overall | CM pre fixed (Rs / deliv order) | Delta method (+2000 boot) | 88.9410 | 84.3600 | -4.5810 | -5.1500 | -5.2240 | -3.9380 | 0.0000 | 0.0000 | 0.0000 | —|
+| Overall | CM pre fixed (Rs / deliv order) | Delta method (+2000 boot) | 88.9410 | 84.3600 | -4.5810 | -5.1500 | -5.2240 | -3.9380 | 2.52e-44 | 1.26e-43 | 3.79e-43 | —|
 
 - **Total incremental CM (pre fixed cost) across the `21,098` treatment customers (CUPED)**: Night = **`₹-268,557.58`** (`₹-12.73/cust`), Overall = **`₹-133,442.36`** (`₹-6.32/cust`).
 
@@ -109,8 +109,8 @@ Two **separate** causal questions:
 | 8 | 2026-11-16 | 0.0843 | 0.0842 | -0.0000 | 0.0032 | -0.0289 | -2.1489 | 0.2129 | -0.0023 | 0.0070 | -2.3278 | 0.8040|
 
 **Linear trend tests (slope per experiment week):**
-- `night_orders_per_cust`: W1–2 avg = `+0.0252`, W7–8 avg = `+0.0030` | WLS slope = `-0.00334` (`p = 0.0018`) | Clustered OLS slope = `-0.00337` (`p = 0.0000`)
-- `night_cm_per_cust`: W1–2 avg = `-1.0504`, W7–8 avg = `-1.9637` | WLS slope = `-0.13496` (`p = 0.0074`) | Clustered OLS slope = `-0.13603` (`p = 0.0000`)
+- `night_orders_per_cust`: W1–2 avg = `+0.0252`, W7–8 avg = `+0.0030` | WLS slope = `-0.00334` (`p = 0.0018`) | Clustered OLS slope = `-0.00337` (`p = 5.37e-14`)
+- `night_cm_per_cust`: W1–2 avg = `-1.0504`, W7–8 avg = `-1.9637` | WLS slope = `-0.13496` (`p = 0.0074`) | Clustered OLS slope = `-0.13603` (`p = 1.30e-05`)
 - `day_orders_per_cust`: W1–2 avg = `+0.0001`, W7–8 avg = `+0.0076` | WLS slope = `+0.00083` (`p = 0.4769`) | Clustered OLS slope = `+0.00083` (`p = 0.3956`)
 - `all_cm_per_cust`: W1–2 avg = `-0.6516`, W7–8 avg = `-1.4274` | WLS slope = `-0.15033` (`p = 0.2318`) | Clustered OLS slope = `-0.15032` (`p = 0.1930`)
 
