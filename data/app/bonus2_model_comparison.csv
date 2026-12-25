@@ -1,0 +1,4 @@
+model,col,city_day_mae,city_day_rmse,city_day_wape_pct,total_day_mae,total_day_rmse,total_day_wape_pct,is_selected,is_selected_aggregate
+Seasonal Naive (7d lag),pred_seasonal_naive,11.464,14.591,8.99,18.643,24.959,3.66,False,False
+Exponential Smoothing (additive 7d),pred_ets,10.041,12.904,7.87,19.427,24.327,3.81,True,False
+Ridge Regression (city + weekday + trend),pred_ridge,11.02,13.5,8.64,16.335,22.793,3.2,False,True

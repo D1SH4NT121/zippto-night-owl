@@ -1,0 +1,65 @@
+outcome,week_num,rel_week,period,estimate,se_cluster,ci_low,ci_high,p_value,is_reference
+All-hours delivered orders / store-day,1,-7,Pre-launch,1.56,1.577,-1.532,4.651,0.3228088918816373,False
+All-hours delivered orders / store-day,2,-6,Pre-launch,-1.307,1.84,-4.912,2.299,0.4775831413594457,False
+All-hours delivered orders / store-day,3,-5,Pre-launch,-2.211,1.497,-5.146,0.723,0.13967565024557205,False
+All-hours delivered orders / store-day,4,-4,Pre-launch,2.28,1.503,-0.666,5.226,0.1293335144922152,False
+All-hours delivered orders / store-day,5,-3,Pre-launch,0.238,1.744,-3.18,3.656,0.8913941519447341,False
+All-hours delivered orders / store-day,6,-2,Pre-launch,-0.098,2.201,-4.412,4.216,0.9644086576646966,False
+All-hours delivered orders / store-day,7,-1,Pre-launch,-2.333,2.226,-6.697,2.03,0.2946097575088241,False
+All-hours delivered orders / store-day,8,0,Pre-launch,0.0,0.0,0.0,0.0,1.0,True
+All-hours delivered orders / store-day,9,1,Post-launch,35.833,3.33,29.307,42.359,5.201922921565033e-27,False
+All-hours delivered orders / store-day,10,2,Post-launch,33.098,2.991,27.236,38.961,1.8362166092777816e-28,False
+All-hours delivered orders / store-day,11,3,Post-launch,32.896,2.878,27.255,38.537,2.979329390004139e-30,False
+All-hours delivered orders / store-day,12,4,Post-launch,31.932,2.795,26.454,37.409,3.0873851072292384e-30,False
+All-hours delivered orders / store-day,13,5,Post-launch,31.854,2.92,26.131,37.577,1.042766236791563e-27,False
+All-hours delivered orders / store-day,14,6,Post-launch,31.488,3.019,25.57,37.406,1.8391846665856e-25,False
+All-hours delivered orders / store-day,15,7,Post-launch,31.542,2.627,26.392,36.692,3.36364477545584e-33,False
+All-hours delivered orders / store-day,16,8,Post-launch,35.339,2.877,29.7,40.979,1.1263077718624458e-34,False
+All-hours CM pre fixed / store-day (₹),1,-7,Pre-launch,192.953,216.336,-231.067,616.972,0.37244094471958755,False
+All-hours CM pre fixed / store-day (₹),2,-6,Pre-launch,-257.695,222.154,-693.118,177.727,0.24605577956685254,False
+All-hours CM pre fixed / store-day (₹),3,-5,Pre-launch,-225.244,176.429,-571.045,120.557,0.20171458612109938,False
+All-hours CM pre fixed / store-day (₹),4,-4,Pre-launch,131.0,166.495,-195.331,457.33,0.43139410620774366,False
+All-hours CM pre fixed / store-day (₹),5,-3,Pre-launch,47.993,221.181,-385.52,481.507,0.8282180002159331,False
+All-hours CM pre fixed / store-day (₹),6,-2,Pre-launch,116.721,279.899,-431.881,665.324,0.6766697733645518,False
+All-hours CM pre fixed / store-day (₹),7,-1,Pre-launch,-220.186,274.184,-757.587,317.215,0.42194083773079927,False
+All-hours CM pre fixed / store-day (₹),8,0,Pre-launch,0.0,0.0,0.0,0.0,1.0,True
+All-hours CM pre fixed / store-day (₹),9,1,Post-launch,1570.466,247.209,1085.936,2054.995,2.11453355755528e-10,False
+All-hours CM pre fixed / store-day (₹),10,2,Post-launch,1620.538,221.701,1186.005,2055.072,2.6799344774231853e-13,False
+All-hours CM pre fixed / store-day (₹),11,3,Post-launch,1559.254,224.891,1118.468,2000.04,4.108860516027412e-12,False
+All-hours CM pre fixed / store-day (₹),12,4,Post-launch,1514.21,248.728,1026.703,2001.716,1.144600821929593e-09,False
+All-hours CM pre fixed / store-day (₹),13,5,Post-launch,1437.599,239.624,967.937,1907.261,1.980393212943389e-09,False
+All-hours CM pre fixed / store-day (₹),14,6,Post-launch,1411.003,214.913,989.774,1832.232,5.186904917151277e-11,False
+All-hours CM pre fixed / store-day (₹),15,7,Post-launch,1522.985,208.07,1115.169,1930.802,2.4872442490222184e-13,False
+All-hours CM pre fixed / store-day (₹),16,8,Post-launch,1858.517,186.612,1492.757,2224.277,2.298076960144779e-23,False
+All-hours CM post fixed / store-day (₹),1,-7,Pre-launch,192.953,216.336,-231.067,616.972,0.3724409447195922,False
+All-hours CM post fixed / store-day (₹),2,-6,Pre-launch,-257.695,222.154,-693.118,177.727,0.246055779566841,False
+All-hours CM post fixed / store-day (₹),3,-5,Pre-launch,-225.244,176.429,-571.045,120.557,0.2017145861211015,False
+All-hours CM post fixed / store-day (₹),4,-4,Pre-launch,131.0,166.495,-195.331,457.33,0.43139410620775087,False
+All-hours CM post fixed / store-day (₹),5,-3,Pre-launch,47.993,221.181,-385.52,481.507,0.8282180002159413,False
+All-hours CM post fixed / store-day (₹),6,-2,Pre-launch,116.721,279.899,-431.881,665.324,0.6766697733645375,False
+All-hours CM post fixed / store-day (₹),7,-1,Pre-launch,-220.186,274.184,-757.587,317.215,0.4219408377307937,False
+All-hours CM post fixed / store-day (₹),8,0,Pre-launch,0.0,0.0,0.0,0.0,1.0,True
+All-hours CM post fixed / store-day (₹),9,1,Post-launch,-729.534,247.209,-1214.064,-245.005,0.0031666148875549214,False
+All-hours CM post fixed / store-day (₹),10,2,Post-launch,-679.462,221.701,-1113.995,-244.928,0.002178389826899573,False
+All-hours CM post fixed / store-day (₹),11,3,Post-launch,-740.746,224.891,-1181.532,-299.96,0.000988417306634651,False
+All-hours CM post fixed / store-day (₹),12,4,Post-launch,-785.79,248.728,-1273.297,-298.284,0.0015818253001397854,False
+All-hours CM post fixed / store-day (₹),13,5,Post-launch,-862.401,239.624,-1332.063,-392.739,0.0003194638439243549,False
+All-hours CM post fixed / store-day (₹),14,6,Post-launch,-888.997,214.913,-1310.226,-467.768,3.525669929806527e-05,False
+All-hours CM post fixed / store-day (₹),15,7,Post-launch,-777.015,208.07,-1184.831,-369.198,0.00018816539864733342,False
+All-hours CM post fixed / store-day (₹),16,8,Post-launch,-441.483,186.612,-807.243,-75.723,0.017992330226973743,False
+Day-only delivered orders / store-day,1,-7,Pre-launch,1.56,1.577,-1.532,4.651,0.32280889188165696,False
+Day-only delivered orders / store-day,2,-6,Pre-launch,-1.307,1.84,-4.912,2.299,0.47758314135936564,False
+Day-only delivered orders / store-day,3,-5,Pre-launch,-2.211,1.497,-5.146,0.723,0.13967565024555756,False
+Day-only delivered orders / store-day,4,-4,Pre-launch,2.28,1.503,-0.666,5.226,0.1293335144922395,False
+Day-only delivered orders / store-day,5,-3,Pre-launch,0.238,1.744,-3.18,3.656,0.8913941519447868,False
+Day-only delivered orders / store-day,6,-2,Pre-launch,-0.098,2.201,-4.412,4.216,0.9644086576647152,False
+Day-only delivered orders / store-day,7,-1,Pre-launch,-2.333,2.226,-6.697,2.03,0.2946097575087935,False
+Day-only delivered orders / store-day,8,0,Pre-launch,0.0,0.0,0.0,0.0,1.0,True
+Day-only delivered orders / store-day,9,1,Post-launch,0.601,2.102,-3.518,4.72,0.7748261114218957,False
+Day-only delivered orders / store-day,10,2,Post-launch,-0.527,1.976,-4.399,3.345,0.7897347999571591,False
+Day-only delivered orders / store-day,11,3,Post-launch,-0.952,2.289,-5.439,3.534,0.6773737657929446,False
+Day-only delivered orders / store-day,12,4,Post-launch,0.146,1.781,-3.345,3.637,0.9347405208452394,False
+Day-only delivered orders / store-day,13,5,Post-launch,0.265,1.703,-3.073,3.603,0.8763944061275551,False
+Day-only delivered orders / store-day,14,6,Post-launch,-0.985,2.072,-5.046,3.076,0.6344337908554762,False
+Day-only delivered orders / store-day,15,7,Post-launch,-0.307,1.54,-3.324,2.711,0.8421702911933808,False
+Day-only delivered orders / store-day,16,8,Post-launch,3.75,1.782,0.258,7.242,0.03530239794366388,False

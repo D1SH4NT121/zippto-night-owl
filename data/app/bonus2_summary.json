@@ -1,0 +1,57 @@
+{
+  "selected_model": "Exponential Smoothing (additive 7d)",
+  "selected_col": "pred_ets",
+  "aggregate_best_model": "Ridge Regression (city + weekday + trend)",
+  "aggregate_best_col": "pred_ridge",
+  "model_selection_note": "City-level forecasts use Exponential Smoothing (additive 7d) (lowest city-day WAPE 7.87%) so reconciled cities sum exactly to total. At the aggregate all-city-day level alone, Ridge Regression (city + weekday + trend) achieves the lowest total-day WAPE (3.20%).",
+  "history_start": "2026-09-28",
+  "history_end": "2026-11-22",
+  "forecast_start": "2026-11-23",
+  "forecast_end": "2026-12-20",
+  "backtest_origins_days": [
+    28,
+    35,
+    42,
+    49
+  ],
+  "horizon_days": 28,
+  "n_sim": 4000,
+  "seed": 42,
+  "interval_method": "Circular 7-day vector block bootstrap of rolling-origin 4-city residuals (28 overlapping blocks, 4,000 draws; preserves cross-city & within-week correlation).",
+  "aggregate_80_interval_joint": [
+    14146.6,
+    14492.7
+  ],
+  "aggregate_80_interval_naive_sum": [
+    14016.8,
+    14623.3
+  ],
+  "residual_corr_matrix": {
+    "Bengaluru": {
+      "Bengaluru": 1.0,
+      "Gurugram": -0.472,
+      "Hyderabad": -0.213,
+      "Mumbai": -0.18
+    },
+    "Gurugram": {
+      "Bengaluru": -0.472,
+      "Gurugram": 1.0,
+      "Hyderabad": 0.331,
+      "Mumbai": 0.304
+    },
+    "Hyderabad": {
+      "Bengaluru": -0.213,
+      "Gurugram": 0.331,
+      "Hyderabad": 1.0,
+      "Mumbai": 0.106
+    },
+    "Mumbai": {
+      "Bengaluru": -0.18,
+      "Gurugram": 0.304,
+      "Hyderabad": 0.106,
+      "Mumbai": 1.0
+    }
+  },
+  "ctrl_rs25_profile_note": "Conditional \u20b925 projection applies each city's normalized W5\u2013W8 control-arm weekday multipliers plus 7-day joint residual block-bootstrap intervals.",
+  "conditional_warning": "Blended forecast reflects historical 50/50 free/paid mix. \u20b925 scenario uses W5-W8 control-group steady-state rate & weekday profile; NOT a causal elasticity curve for untested fees."
+}

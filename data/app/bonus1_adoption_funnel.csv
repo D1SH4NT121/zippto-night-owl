@@ -1,0 +1,6 @@
+stage,customers,pct_of_assigned
+Assigned customers,42000,100.0
+Active post-launch (≥1 delivered order),37580,89.48
+Night adopters (≥1 delivered night order),8968,21.35
+Repeat night users (≥2 delivered night orders),7687,18.3
+Frequent night users (≥4 delivered night orders),3571,8.5

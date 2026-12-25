@@ -1,0 +1,5 @@
+cohort_label,anchor_date,adopters,risk_set_controls,stratum_coverage_pct,adopters_delta_ord,risk_set_delta_ord,att_ord,se_ord,att_cm,se_cm
+Launch W1,2026-10-01,3191,38809,100.0,0.0078,0.0161,-0.0083,0.0299,1.93,3.55
+Launch W2,2026-10-08,2042,36767,100.0,0.0162,0.0236,-0.0075,0.0375,-1.6,4.42
+Launch W3,2026-10-15,1393,35374,100.0,0.0251,0.0066,0.0185,0.0476,-4.47,5.5
+Launch W4,2026-10-22,870,34504,100.0,0.0724,-0.0367,0.1092,0.0599,8.43,6.95

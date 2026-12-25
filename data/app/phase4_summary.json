@@ -50,7 +50,7 @@
       "wls_p_value": 0.0018,
       "cluster_ols_slope_per_week": -0.00337,
       "cluster_ols_se": 0.00045,
-      "cluster_ols_p_value": 0.0
+      "cluster_ols_p_value": 5.367675313629124e-14
     },
     "night_cm_per_cust": {
       "w1_2_avg_diff": -1.05042,
@@ -60,7 +60,7 @@
       "wls_p_value": 0.0074,
       "cluster_ols_slope_per_week": -0.13603,
       "cluster_ols_se": 0.0312,
-      "cluster_ols_p_value": 0.0
+      "cluster_ols_p_value": 1.3014961472684315e-05
     },
     "day_orders_per_cust": {
       "w1_2_avg_diff": 5e-05,
@@ -70,7 +70,7 @@
       "wls_p_value": 0.4769,
       "cluster_ols_slope_per_week": 0.00083,
       "cluster_ols_se": 0.00098,
-      "cluster_ols_p_value": 0.3956
+      "cluster_ols_p_value": 0.39561199310926776
     },
     "all_cm_per_cust": {
       "w1_2_avg_diff": -0.65162,
@@ -80,7 +80,7 @@
       "wls_p_value": 0.2318,
       "cluster_ols_slope_per_week": -0.15032,
       "cluster_ols_se": 0.11547,
-      "cluster_ols_p_value": 0.193
+      "cluster_ols_p_value": 0.19301008476859194
     }
   },
   "did_parallel_trends": {

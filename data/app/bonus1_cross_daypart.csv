@@ -1,0 +1,6 @@
+method,metric,group_a_label,group_a_mean,group_b_label,group_b_mean,diff,ci_low,ci_high,p_value,evidence_type
+Night adopters (raw 28d before vs after),Daytime delivered orders / 28d,28d before,1.7054,28d after,1.7409,0.0355,-0.0071,0.0781,0.10282698553118122,Observational (before/after)
+Stratified matched DiD (risk-set by adoption week),Daytime orders 28d change (adopters vs risk-set),Risk-set Δ,0.0103,Adopters Δ,0.0208,0.0105,-0.0283,0.0494,0.5951643201143024,Observational (risk-set matched)
+Stratified matched DiD (risk-set by adoption week),"Daytime CM 28d change (₹, adopters vs risk-set)",Risk-set Δ,0.01,Adopters Δ,0.55,0.54,-4.03,5.11,0.818089695644463,Observational (risk-set matched)
+"Randomised fee experiment (CUPED, 56d post-launch)",Daytime delivered orders / assigned cust,Control (₹25),3.4192,Free delivery (₹0),3.456,0.0368,-0.0086,0.0822,0.1119305038053901,Causal (RCT fee nudge)
+"Randomised fee experiment (CUPED, 56d post-launch)",Daytime CM / assigned cust (₹),Control (₹25),322.96,Free delivery (₹0),329.37,6.4,1.41,11.4,0.0119830845277003,Causal (RCT fee nudge; Bonf p=0.18)

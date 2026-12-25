@@ -1,0 +1,13 @@
+scenario,code,short_label,city,night_delivered,night_cm_pre_total,night_fixed_cost,night_cm_post_total,night_cm_post_per_deliv
+literal_cost_sheet,A,Literal cost sheet,Bengaluru,10070,497384.28,515200.0,-17815.72,-1.77
+literal_cost_sheet,A,Literal cost sheet,Gurugram,5239,249820.05,515200.0,-265379.95,-50.65
+literal_cost_sheet,A,Literal cost sheet,Hyderabad,5061,251303.83,515200.0,-263896.17,-52.14
+literal_cost_sheet,A,Literal cost sheet,Mumbai,8973,430778.42,515200.0,-84421.58,-9.41
+refund_adjusted,B,Refund-adjusted (Primary),Bengaluru,10070,467947.14,515200.0,-47252.86,-4.69
+refund_adjusted,B,Refund-adjusted (Primary),Gurugram,5239,234978.1,515200.0,-280221.9,-53.49
+refund_adjusted,B,Refund-adjusted (Primary),Hyderabad,5061,238499.58,515200.0,-276700.42,-54.67
+refund_adjusted,B,Refund-adjusted (Primary),Mumbai,8973,404482.13,515200.0,-110717.87,-12.34
+full_refund_liability,C,Full-refund liability,Bengaluru,10070,363579.12,515200.0,-151620.88,-15.06
+full_refund_liability,C,Full-refund liability,Gurugram,5239,182356.64,515200.0,-332843.36,-63.53
+full_refund_liability,C,Full-refund liability,Hyderabad,5061,193102.73,515200.0,-322097.27,-63.64
+full_refund_liability,C,Full-refund liability,Mumbai,8973,311249.81,515200.0,-203950.19,-22.73

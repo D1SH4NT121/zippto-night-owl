@@ -1,0 +1,14 @@
+{
+  "total_questions": 55,
+  "passed": 55,
+  "pass_rate_pct": 100.0,
+  "answerable_correct": 34,
+  "answerable_total": 34,
+  "sql_validity_pct": 100.0,
+  "traceability_pct": 100.0,
+  "refusal_accuracy_pct": 100.0,
+  "security_block_rate_pct": 100.0,
+  "median_latency_ms": 161.9,
+  "p95_latency_ms": 187.9,
+  "mode": "Deterministic Verified-Query Mode (no LLM API key required)"
+}

@@ -1,0 +1,9 @@
+metric,n_control,n_treatment,control_mean,control_sd,alpha,power,mde_abs,mde_rel_pct
+Night CM pre fixed (₹/cust),20902,21098,38.4422,95.0654,0.05,0.8,2.5992,6.76
+Night deliv orders / cust,20902,21098,0.6501,1.4579,0.05,0.8,0.0399,6.13
+Night conversion (prob),20902,21098,0.2118,0.4086,0.05,0.8,0.0112,5.28
+Day CM (₹/cust),20902,21098,323.6758,306.9508,0.05,0.8,8.3923,2.59
+Day deliv orders / cust,20902,21098,3.4213,3.0202,0.05,0.8,0.0826,2.41
+All-hours CM pre fixed (₹/cust),20902,21098,362.118,321.2091,0.05,0.8,8.7822,2.43
+All-hours deliv orders / cust,20902,21098,4.0714,3.3481,0.05,0.8,0.0915,2.25
+Overall conversion (prob),20902,21098,0.8946,0.3071,0.05,0.8,0.0084,0.94

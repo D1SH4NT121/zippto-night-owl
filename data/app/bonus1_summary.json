@@ -1,0 +1,22 @@
+{
+  "data_end_date": "2026-11-22",
+  "cohort_28d_cutoff": "2026-10-25",
+  "matching_method": "Adoption-week risk-set matched DiD (Launch W1\u2013W4; controls have zero night orders on or before week end).",
+  "matched_anchor_date": "Launch W1: 2026-10-01, Launch W2: 2026-10-08, Launch W3: 2026-10-15, Launch W4: 2026-10-22",
+  "risk_set_anchors": {
+    "Launch W1": "2026-10-01",
+    "Launch W2": "2026-10-08",
+    "Launch W3": "2026-10-15",
+    "Launch W4": "2026-10-22"
+  },
+  "n_adopters_total": 8968,
+  "n_adopters_with_full_28d": 7496,
+  "n_non_night_pool": 33032,
+  "matched_strata_count": 64,
+  "stratum_coverage_pct": 100.0,
+  "observational_att_day_orders_28d": 0.0105,
+  "observational_att_day_orders_p": 0.5952,
+  "observational_att_day_cm_28d": 0.54,
+  "observational_att_day_cm_p": 0.8181,
+  "note": "Risk-set matched DiD eliminates festive anchor mismatch & look-ahead bias by evaluating each adoption week on identical calendar 28d windows, but CANNOT rule out unobservable confounding. Use the RCT daytime result alongside it."
+}

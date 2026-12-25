@@ -1,8 +1,8 @@
 variable,control_mean,treatment_mean,diff_t_minus_c,smd,p_value
-Customer tenure (days at launch),256.5688,253.6172,-2.9516,-0.0255,0.0088
-Pre-period conversion (>=1 deliv),0.8577,0.8682,0.0105,0.0306,0.0017
-Pre-period delivered orders/customer,3.4141,3.4076,-0.0065,-0.0021,0.8257
-Pre-period gross GMV/customer (Rs),1972.9106,1961.7794,-11.1312,-0.0061,0.5337
-Pre-period contribution margin/customer (Rs),325.9711,323.3703,-2.6008,-0.0083,0.3934
+Customer tenure (days at launch),256.5688,253.6172,-2.9516,-0.0255,0.008847049709197698
+Pre-period conversion (>=1 deliv),0.8577,0.8682,0.0105,0.0306,0.0017278624949527764
+Pre-period delivered orders/customer,3.4141,3.4076,-0.0065,-0.0021,0.8256813902954211
+Pre-period gross GMV/customer (Rs),1972.9106,1961.7794,-11.1312,-0.0061,0.5337231001392787
+Pre-period contribution margin/customer (Rs),325.9711,323.3703,-2.6008,-0.0083,0.393408140842062
 Pre-period AOV (Rs/deliv order),577.8675,575.7114,-2.156,,0.1379
 Pre-period CM (Rs/deliv order),95.4772,94.8975,-0.5797,,0.0742
