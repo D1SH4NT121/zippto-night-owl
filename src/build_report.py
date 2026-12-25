@@ -839,9 +839,9 @@ def build_pdf() -> Path:
     story.append(Paragraph("10A. Transparent Three-Bucket Gen AI Verification Status", s_h2))
     bkt_rows = [
         ["Verification Bucket", "Measured Status", "What This Proves (and Does NOT Prove)"],
-        ["1. Deterministic Eval (55 Qs)", f"{b3_eval['passed']}/{b3_eval['total_questions']} ({b3_eval['pass_rate_pct']:.1f}%)", Paragraph("34/34 answerable, 16/16 adversarial SQL blocks (AST validator), 5/5 refusals, median 235.9 ms. Does NOT prove general open-ended LLM accuracy.", s_cell)],
-        ["2. Mocked Provider Fault Tests", "12 / 12 passed", Paragraph("Verified HTTP 401/429/503, URLError, TimeoutError, malformed JSON, invalid tool, hallucinated-number rejection, max_tokens=256, 500-char cap, 12 req/min limit, DuckDB lock &amp; interrupt timeout.", s_cell)],
-        ["3. Live LLM Provider Execution", "BLOCKED (no key)", Paragraph("Neither OPENAI_API_KEY nor GEMINI_API_KEY is configured in this environment. No live provider call was executed or fabricated.", s_cell)],
+        ["1. Deterministic Eval (55 Qs)", f"{b3_eval['passed']}/{b3_eval['total_questions']} ({b3_eval['pass_rate_pct']:.1f}%)", Paragraph("34/34 answerable, 16/16 adversarial SQL blocks (AST validator), 5/5 refusals, median 184.4 ms. Does NOT prove general open-ended LLM accuracy.", s_cell)],
+        ["2. Mocked Provider Fault Tests", "12 / 12 passed", Paragraph("Verified HTTP 401/403/429/500, URLError, TimeoutError, malformed JSON, invalid tool, hallucinated-number rejection, max_tokens=256, 500-char cap, 12 req/min limit, DuckDB lock &amp; interrupt timeout.", s_cell)],
+        ["3. Live LLM Provider Execution", "Gemini: 2/2 E2E OK", Paragraph("Live Gemini (gemini-flash-lite-latest, 4 HTTP calls): day_night_overview (11.4 s) &amp; experiment_summary (10.6 s) passed with exact DuckDB numbers (llm_verified=True). Full 55-Q suite NOT run on paid API; OpenAI unverified (no key).", s_cell)],
     ]
     story.append(make_table(bkt_rows, [W * 0.25, W * 0.17, W * 0.58], font_size=5.8, vpad=2.0))
 

@@ -569,12 +569,12 @@ All new modules sit alongside the original pipeline without rewriting existing w
 | `src/forecast.py` | **Bonus 2:** 4-week rolling-origin backtest, **circular 7-day 4-city vector block bootstrap** (`4,000` draws), dual city/aggregate selection & normalized `₹25` weekday profile | **City-level:** ETS (additive 7d) **`7.87%` WAPE** (`MAE 10.041`); **Agg best:** Ridge **`3.20%`**. Blended `14,318.4` (`80% Joint PI [14,147, 14,493]`); `₹25` `13,766.0` (`[13,650, 13,881]`). |
 | `src/simulator.py` | Interactive conditional decision simulator (canonical `night_enabled` stores, 5 distinct presets, no invented elasticity) | Safe zero-denominator handling; `Hub pilot`, `Pessimistic`, `Optimistic`, `Proposed/Expected`, `Historical`. |
 | `src/recommendations.py` | Deterministic rule-based recommendation engine across Scenarios A/B/C | Dynamic Bengaluru check: flips positive (`+₹18,841`) → negative (`−₹30,273`) under full refund liability. |
-| `src/ai_analyst.py` & `src/eval_ai_analyst.py` | **Bonus 3:** DuckDB **AST-validated** read-only assistant (`json_serialize_sql`, positive allowlists, `enable_external_access=false`, `lock_configuration=true`, `5s` timeout, `LIMIT 200`, `500`-char cap, `max_tokens=256`, `12 req/min` limiter) + 55-question eval | **Deterministic eval:** **`55/55 (100.0%)`**, **`16/16` security blocks**, `235.9 ms` median. **Mocked fault tests:** **`12/12` passed**. **Live LLM:** **BLOCKED** (no API keys configured). |
+| `src/ai_analyst.py` & `src/eval_ai_analyst.py` | **Bonus 3:** DuckDB **AST-validated** read-only assistant (`json_serialize_sql`, positive allowlists, `enable_external_access=false`, `lock_configuration=true`, `5s` timeout, `LIMIT 200`, `500`-char cap, `max_tokens=256`, `12 req/min` limiter, default `gemini-flash-lite-latest`) + 55-question eval | **Deterministic eval:** **`55/55 (100.0%)`**, **`16/16` security blocks**, `184.4 ms` median. **Mocked fault tests:** **`12/12` passed**. **Live Gemini (`gemini-flash-lite-latest`):** **2/2 E2E verified** (`4` HTTP calls; OpenAI unverified). |
 | `app/extra_pages.py` | Dashboard pages for **Customers**, **Forecast**, **Simulator**, and **Ask the Data** | Integrated cleanly into the 10-page Bento light-theme app (`app/streamlit_app.py`). |
 | `src/run_all.py` | Single-command pipeline rebuild & sync orchestrator (`--skip-download`) | Verified clean-env rebuild from zero `data/processed/` (`134.9s`). |
 | `DATA_DICTIONARY.md` & `WALKTHROUGH.md` | Metric/column dictionary + 15 judge walkthrough Q&As | Complete audit-ready interview reference. |
 
-*Three-bucket AI verification transparency:* (1) **Deterministic eval (`55/55`)** tests curated patterns & known bypasses in *Deterministic Verified-Query Mode* (does **not** prove general AI accuracy). (2) **Mocked provider fault tests (`12/12`)** verify HTTP 401/429/503, `URLError`, timeout, malformed JSON, invalid tool, hallucination rejection, token & rate caps. (3) **Live OpenAI/Gemini execution is BLOCKED** here because no API keys are configured — never misrepresented as verified live.
+*Three-bucket AI verification transparency:* (1) **Deterministic eval (`55/55`)** tests curated patterns & known bypasses in *Deterministic Verified-Query Mode* (does **not** prove general AI accuracy). (2) **Mocked provider fault tests (`12/12`)** verify HTTP 401/403/429/500, `URLError`, timeout, malformed JSON, invalid tool, hallucination rejection, token & rate caps. (3) **Live LLM execution:** **Gemini (`gemini-flash-lite-latest`) verified on 2/2 targeted E2E queries** (`day_night_overview` `11.4 s` and `experiment_summary` `10.6 s`, `4` HTTP calls, `llm_verified: True`, exact DuckDB numbers; note Test 2 focused on margin/conversion summary rather than separately reciting Q12 lift/novelty). Full 55-Q suite was **not** run against a paid API; **OpenAI remains unverified** (no `OPENAI_API_KEY`).
 
 ---
 
@@ -600,7 +600,7 @@ All new modules sit alongside the original pipeline without rewriting existing w
 - Confirm internal accounting policy on **refund cost absorption** (22% goods margin vs 100% full refund) before locking Bengaluru's go/no-go.
 - Collect **store coordinates / delivery radius** before piloting 1–2 hub stores in Gurugram or Hyderabad.
 - Add **session-level tracking** to separate visit lift from checkout conversion lift.
-- Connect a live LLM provider key via Streamlit Secrets if free-form conversational phrasing is desired atop the verified DuckDB layer.
+- Expand live LLM evaluation beyond the 2 verified Gemini E2E queries (and optionally configure `OPENAI_API_KEY` to verify the OpenAI adapter too).
 - Align the two remaining `"fixed rent"` phrases in `src/experiment.py` and `report/phase4_experiment.md` to `"store cost"`.
 
 ---
