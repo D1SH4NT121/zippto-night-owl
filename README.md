@@ -1,6 +1,6 @@
 # Zippto Night Owl — Late-Night Delivery & Free-Delivery Case Study
 
-End-to-end data analytics case study evaluating Zippto's late-night delivery launch (`00:00–04:00 IST`) and night free-delivery experiment (`₹0` vs `₹25`). Every figure is computed reproducibly from repository code (`seed = 42`), verified with DuckDB SQL and automated tests, and surfaced identically in both a 7-page PDF report and a 6-page Streamlit dashboard.
+End-to-end data analytics case study evaluating Zippto's late-night delivery launch (`00:00–04:00 IST`) and night free-delivery experiment (`₹0` vs `₹25`). Every figure is computed reproducibly from repository code (`seed = 42`), verified with DuckDB SQL and **37 automated tests**, and surfaced consistently across an **11-page PDF report** and a **10-page Streamlit dashboard**.
 
 - **Live dashboard:** `[LIVE_DASHBOARD_URL — add Streamlit Community Cloud link after deploying]`
 - **PDF report & 1-page CFO memo:** [report/report.pdf](report/report.pdf)
@@ -67,7 +67,7 @@ This project covers **16 full IST weeks** (**3 August – 22 November 2026**): 8
 - Answer all 12 official business questions using live DuckDB SQL queries.
 - Evaluate the fee-waiver experiment cleanly at the **customer** level (the unit of randomisation) and separately evaluate the non-randomised night rollout using Difference-in-Differences (DiD).
 - Stress-test the final recommendation (city sensitivity, hub consolidation, exact break-even fees).
-- Deliver a synced interactive Streamlit dashboard and a 7-page PDF report with a 1-page CFO memo.
+- Deliver a synced interactive 10-page Streamlit dashboard and an 11-page PDF report with a 1-page CFO memo.
 
 ---
 
@@ -98,9 +98,9 @@ Requirements are pinned in [requirements.txt](requirements.txt):
 | Data processing | `pandas>=2.2`, `numpy>=1.26`, `pyarrow>=15.0` | Cleaning pipeline, Parquet cubes, aggregations |
 | SQL & analytics | `duckdb>=1.0` | Live SQL execution (`q01–q12`, Phase 2 & 4 checks) |
 | Statistics | `scipy>=1.11`, `statsmodels>=0.14`, `scikit-learn>=1.4` | Chi-square, Welch t-tests, CUPED, OLS/TWFE, bootstrap |
-| Dashboard | `streamlit>=1.35`, `plotly>=5.20` | 6-page interactive Bento dashboard & charts |
-| Reporting | `reportlab>=4.0`, `matplotlib>=3.8`, `seaborn>=0.13` | Publication charts & 7-page PDF (`DejaVuSans` TTF for `₹`) |
-| Testing | Automated assertion scripts in `tests/` (plus `pytest>=8.0` listed in `requirements.txt`) | 28 end-to-end checks incl. `AppTest` |
+| Dashboard | `streamlit>=1.35`, `plotly>=5.20` | 10-page interactive Bento dashboard & charts |
+| Reporting | `reportlab>=4.0`, `matplotlib>=3.8`, `seaborn>=0.13` | Publication charts & 11-page PDF (`DejaVuSans` TTF for `₹`) |
+| Testing | Automated assertion scripts in `tests/` (plus `pytest>=8.0` listed in `requirements.txt`) | 37 end-to-end checks incl. 10-page `AppTest` & AST security |
 
 ---
 
@@ -126,10 +126,10 @@ data/processed/orders_clean.parquet, refunds_clean.parquet,
    │        └──► phase6_city_sensitivity_rs25.csv, phase6_hub_consolidation.csv,
    │             phase6_city_breakeven_fee.csv, phase6_store_control_scaled.csv
    │
-   ├──► src/build_app_data.py ──► data/app/ (1.38 MB committed; 18 shared files
-   │                                         + 3 compact cubes) ──► app/streamlit_app.py
+   ├──► src/build_app_data.py ──► data/app/ (1.58 MB committed; 44 files: shared
+   │                                         outputs + 3 cubes) ──► app/streamlit_app.py
    │
-   └──► src/build_report.py   ──► report/figures/*.png + report/report.pdf (7 pages)
+   └──► src/build_report.py   ──► report/figures/*.png + report/report.pdf (11 pages)
 ```
 
 All 18 summary CSV/JSON files read by the Streamlit dashboard are byte-for-byte identical copies of `data/processed/`, enforced by `tests/test_dashboard.py`.
@@ -401,16 +401,20 @@ An earlier Phase 2 table (`phase2_city_breakeven.csv`) multiplied **actual blend
 
 ## 12. Streamlit Dashboard Features
 
-Built with [app/streamlit_app.py](app/streamlit_app.py), reusable UI helpers in [app/components.py](app/components.py), a single stylesheet [app/styles.css](app/styles.css), shared KPI logic in [src/dashboard_metrics.py](src/dashboard_metrics.py), and light theme [.streamlit/config.toml](.streamlit/config.toml) (`primaryColor = "#1663F6"`). Backed by `data/app/` (**`1.38 MB`** committed for fast Streamlit Community Cloud loading).
+Built with [app/streamlit_app.py](app/streamlit_app.py), [app/extra_pages.py](app/extra_pages.py), reusable UI helpers in [app/components.py](app/components.py), a single stylesheet [app/styles.css](app/styles.css), shared KPI logic in [src/dashboard_metrics.py](src/dashboard_metrics.py), and light theme [.streamlit/config.toml](.streamlit/config.toml) (`primaryColor = "#1663F6"`). Backed by `data/app/` (**`1.58 MB`**, `44` committed files for fast Streamlit Community Cloud loading).
 
-### Six Pages (Top Dark-Pill Navigation)
+### Ten Pages (Top Dark-Pill Navigation)
 
-1. **Overview:** Striped-blue night margin waterfall (`+₹99.29 → −₹24.36`), SVG semicircle `Gross GMV by city` arc (`₹17.96 Cr`, dotted-leader legend in crores, no inner box), pink stepped weekly lift chart, green hour dot-matrix chart, gradient insight card linking to `Decision`, and 4 filtered KPI cards (`Repeat rate`, `AOV`, `Margin per order`, `On-time %`). Fixed cards clearly state `"Fixed"` and **why**.
-2. **Decision:** Three spaced decision lines, three evidence cards (headline + chart), four `Engine Load`-style city gauges (`Projected, weeks 5-8, fixed`) with break-even tick markers and status pills (`Keep, check refunds`, `4-week trial`, `Pause`), floating soft-row City snapshot table keeping every column + matching pills, and Risks / Triggers rows.
-3. **Drill-down:** Clickable 4-city selector card strip (left-aligned, blue active border, respects all active filters) → `Store` dropdown → city margin chart, store orders chart, `Store breakdown` table (`16px` gap), and hourly orders & margin charts.
-4. **Economics:** Projected `₹25` night profit chart, alternative accounting rules bar chart (stacking full-width on narrow screens), hub consolidation table, collapsed full City × Hour-Band table, and collapsed methodology notes.
-5. **Experiment:** Plain-English 42,000-customer RCT summary table, straight-line `Fee test trend` chart (no smoothing, separated end pills, `W1–W8` marker selector defaulting to `W8`, compact dark 2-line tooltip), store DiD chart, and collapsed technical balance/CI/regression tables.
-6. **Data & Questions:** Full wrapped Indian-formatted 12-question answer table, 4 data-quality KPI cards, step-by-step cleaning log, and collapsed SQL query viewer (`q01–q12`).
+1. **Overview:** 6-card **Executive night snapshot** strip (`Fixed: since launch · Dataset W9–W16 · Exp W1–W8`), striped-blue night margin waterfall (`+₹99.29 → −₹24.36`), SVG semicircle `Gross GMV by city` arc (`₹17.96 Cr`), pink stepped weekly lift chart, green hour dot-matrix chart, gradient insight card linking to `Decision`, scope presets (`on_click` callbacks), and 4 filtered KPI cards.
+2. **Decision:** Three spaced decision lines, three evidence cards, four `Engine Load`-style city gauges (`Projected, Exp W5–W8, fixed`) with `"Inspect <City>"` buttons linking straight to `Drill-down`, soft-row City snapshot table, collapsed dynamic Scenarios A/B/C rule checker, and Risks / Triggers rows.
+3. **Drill-down:** Clickable 4-city selector strip → `Store` dropdown → city margin, store orders, enriched `Store breakdown` table (**Cancel %**, **Ref cnt %**, **Ref GMV %**), night store volume vs `₹25` break-even chart, `City × hour` & `Store × week` heatmaps, hourly charts, and filtered CSV export.
+4. **Economics:** Accounting Scenario selector (**A/B/C**), projected `₹25` night profit chart, alternative accounting rules bar chart, hub consolidation table, collapsed full City × Hour-Band table, and collapsed dynamic methodology notes.
+5. **Experiment:** Plain-English 42,000-customer RCT summary table, straight-line `Fee test trend` chart (`W1–W8` marker selector, default `W8`), store DiD chart, **Margin effect forest plot (95% CI)**, **Weekly night order lift ± 95% CI**, balance SMD chart, operational guardrails, MDE, exploratory city effects, and DiD event study.
+6. **Customers (Bonus 1):** Adoption funnel, repeat frequency distribution, right-censored 7/14/28d cohort heatmap, any-vs-night repeat chart, and **risk-set adoption-week matched DiD** vs causal RCT daytime purchasing.
+7. **Forecast (Bonus 2):** Actual post-launch history + **4-week ETS blended forecast**, dotted green **conditional `₹25` weekday-profile** line, tight **circular 7-day joint block-bootstrap** 80%/95% intervals, dual city/aggregate backtest comparison table, and reconciled city forecast summary.
+8. **Simulator (Phase 7):** Interactive validated scenario controls (`city`, `fee`, `orders/sn`, `hubs`, `retention`, `goods margin`, `rider`, `packaging`, `fixed cost`, `refund rule`, `cancel cost`, `duration`), SLA & untested-fee warnings, and **5 distinct preset comparisons**.
+9. **Ask the Data (Bonus 3):** AST-hardened read-only DuckDB assistant (materialized RAM tables, `enable_external_access = false`, `lock_configuration = true`, `5s` `con.interrupt()` timeout, outer `LIMIT 200`, `500`-char input cap, `max_tokens=256`, `12 req/min` rate limiter), scenario selector, conversation follow-up memory, SQL viewer, and `55/55` eval scorecard.
+10. **Data & Questions:** Full wrapped Indian-formatted 12-question answer table, CSV & `.sql` bundle downloads, data-quality reconciliation funnel, 4 KPI cards, step-by-step cleaning log, and SQL query viewer (`q01–q12`).
 
 ### Design, Filtering & Usability Highlights
 
@@ -423,15 +427,18 @@ Built with [app/streamlit_app.py](app/streamlit_app.py), reusable UI helpers in 
 
 ## 13. PDF Report & Executive CFO Memo
 
-Generated by [src/build_report.py](src/build_report.py) using ReportLab with matplotlib's bundled `DejaVuSans` TTF (supporting `₹`, `−`, `χ`, `²`, `≥`, `→`) and 3 embedded charts in `report/figures/`. Output: **[report/report.pdf](report/report.pdf)** (**7 balanced pages**):
+Generated by [src/build_report.py](src/build_report.py) using ReportLab with matplotlib's bundled `DejaVuSans` TTF (supporting `₹`, `−`, `χ`, `²`, `≥`, `→`) and 4 embedded charts in `report/figures/`. Output: **[report/report.pdf](report/report.pdf)** (**11 balanced pages**):
 
 - **Page 1:** Exact one-page **Executive CFO Memo** (two separate decisions, 3 numbered evidence points, city snapshot table, refund/sensitivity & hub considerations, risks, triggers).
 - **Page 2:** Phase 1 data quality table + Phase 2 canonical GMV, margin build-up, hour-band chart (`fig1_hour_band_cm.png`), sensitivities.
 - **Page 3:** Full Hour Band × City margin table + break-even chart (`fig3_city_breakeven_rs25.png`) + fee break-even + corrected control-scaled city break-even.
 - **Page 4:** All 12 DuckDB business questions & answers table (with raw-vs-dedup and since-launch distinctions).
-- **Page 5:** Verbatim DuckDB SQL queries (`q01–q12`) in a 2-column grid.
-- **Page 6:** Phase 4 experiment readout (`fig2_novelty_and_did.png`), balance table, CUPED + delta/bootstrap effects, store DiD, parallel trends.
-- **Page 7:** Recommendation stress-tests (hub consolidation + city sensitivity at `₹25`), limitations, and AI judgment summary built from `AI_LOG.md`.
+- **Pages 5–6:** Verbatim DuckDB SQL queries (`q01–q06` and `q07–q12`) at readable `5.8pt` font.
+- **Page 7:** Phase 4 experiment readout (`fig2_novelty_and_did.png`), balance table, CUPED + delta/bootstrap effects, store DiD, parallel trends.
+- **Page 8:** Recommendation stress-tests, limitations, and AI judgment summary built from `AI_LOG.md`.
+- **Page 9:** Accounting Scenarios A/B/C reconciliation + `store_night_fact` check + experiment guardrails & MDE.
+- **Page 10:** Bonus 1 (funnel, risk-set matched DiD vs RCT), Bonus 2 (`fig4_night_forecast.png`, circular 7-day block bootstrap, dual model selection, weekday `₹25` profile), and Bonus 3 (`55/55` deterministic AI eval).
+- **Page 11:** Decision Simulator 5-preset scenarios (`ALL 4 CITIES`, 4 wks), **3-bucket Gen AI verification status**, evidence taxonomy, and M1–M7 + Bonus 1–3 compliance summary.
 
 ---
 
@@ -443,20 +450,20 @@ Generated by [src/build_report.py](src/build_report.py) using ReportLab with mat
 ├── app/
 │   ├── assets/zippto_logo.png    # Bespoke owl-crescent brand emblem
 │   ├── components.py             # Reusable Bento cards, SVG charts & Plotly helpers
-│   ├── streamlit_app.py          # 6-page Streamlit dashboard
+│   ├── streamlit_app.py          # 10-page Streamlit dashboard (with extra_pages.py)
 │   └── styles.css                # Single stylesheet
 ├── data/
-│   ├── app/                      # Committed compact files (1.38 MB; 18 shared + 3 cubes)
+│   ├── app/                      # Committed compact files (1.58 MB; 44 files)
 │   ├── processed/                # Gitignored cleaned Parquet & summary CSV/JSON outputs
 │   └── raw/                      # Gitignored downloaded raw CSV/JSON files
 ├── notebooks/                    # Reserved directory for exploratory notebooks
 ├── report/
-│   ├── figures/                  # fig1_hour_band_cm.png, fig2_novelty_and_did.png, fig3_city_breakeven_rs25.png
+│   ├── figures/                  # fig1..fig4 PNG charts
 │   ├── phase1_data_quality.md
 │   ├── phase2_unit_economics.md
 │   ├── phase3_questions.md
 │   ├── phase4_experiment.md
-│   └── report.pdf                # 7-page report (1-page CFO memo on Page 1)
+│   └── report.pdf                # 11-page report (1-page CFO memo on Page 1)
 ├── sql/                          # phase2, phase4, and q01..q12 DuckDB SQL files
 ├── src/
 │   ├── download.py               # Downloads & extracts dataset v1.1 into data/raw/
@@ -466,7 +473,7 @@ Generated by [src/build_report.py](src/build_report.py) using ReportLab with mat
 │   ├── experiment.py             # RCT balance, CUPED, bootstrap, novelty & DiD
 │   ├── challenge_check.py        # City sensitivity & hub consolidation stress-tests
 │   ├── dashboard_metrics.py      # Shared KPI aggregation & Indian formatting
-│   ├── build_app_data.py         # Builds data/app/ cubes & copies 18 shared files
+│   ├── build_app_data.py         # Builds data/app/ cubes & syncs 44 compact files
 │   ├── build_report.py           # Generates figures & report/report.pdf
 │   └── audit_*.py                # Early one-off raw-data audit scripts
 ├── tests/
@@ -504,7 +511,7 @@ python src/build_app_data.py
 python src/build_report.py
 ```
 
-### 3. Run all 28 verification tests
+### 3. Run all 37 verification tests
 
 ```bash
 python tests/test_clean.py
@@ -512,6 +519,7 @@ python tests/test_metrics.py
 python tests/test_questions.py
 python tests/test_experiment.py
 python tests/test_dashboard.py
+python tests/test_enhancements.py
 ```
 
 ### 4. Run the dashboard locally
@@ -520,13 +528,21 @@ python tests/test_dashboard.py
 streamlit run app/streamlit_app.py
 ```
 
-*(For Streamlit Community Cloud, point the app entrypoint to `app/streamlit_app.py`; it reads only the committed `1.38 MB` files in `data/app/`.)*
+*(For Streamlit Community Cloud, point the app entrypoint to `app/streamlit_app.py`; it reads only the committed `1.58 MB` files — 44 files — in `data/app/`.)*
+
+### 5. Single-command full rebuild (CI & local)
+
+```bash
+python src/run_all.py --skip-download
+```
+
+*(Omit `--skip-download` to also re-fetch the raw archive. Automated GitHub Actions checks live in `.github/workflows/ci.yml`.)*
 
 ---
 
 ## 16. Testing & Validation
 
-Last verified run: **28 / 28 tests passed** across 5 scripts.
+Last verified run: **37 / 37 tests passed** across 6 scripts.
 
 | Suite | Count | What It Checks |
 | --- | ---: | --- |
@@ -534,9 +550,31 @@ Last verified run: **28 / 28 tests passed** across 5 scripts.
 | `tests/test_metrics.py` | 5 | Canonical GMV excludes cancelled, cancelled/refunded primary rules, fixed store cost (`₹20,60,800`) spread over delivered orders, live DuckDB SQL match (`< ₹0.02`) |
 | `tests/test_questions.py` | 3 | All 12 `.sql` files run live in DuckDB, cross-checked against pandas, `phase3_answers.csv` has 12 rows |
 | `tests/test_experiment.py` | 5 | `N = 42,000` customer panel incl. zero-order users, `assigned share` cancels in `T − C`, DuckDB SQL match, multiple-testing & DiD sanity |
-| `tests/test_dashboard.py` | 8 | `data/app/` `< 5 MB` (`1.38 MB`), unfiltered/filtered KPIs match reports & raw orders, control-scaled Mumbai break-even, **18 shared files byte-identical** to `data/processed/`, Indian formatting & clean copy, Python compile check, and `test_controls_and_persistence_in_app` (`AppTest` checks `19,569` combo, `Night fee group`, `SHYD00`, `W1`, hidden filters on 4 fixed pages, saved selections intact, zero `"rent"` / `"store rent"`, lakh/crore axis helper) |
+| `tests/test_dashboard.py` | 8 | `data/app/` `< 5 MB` (`1.58 MB`), unfiltered/filtered KPIs match reports & raw orders, control-scaled Mumbai break-even, shared files byte-identical to `data/processed/`, Indian formatting & clean copy, Python compile check, and `test_controls_and_persistence_in_app` (`AppTest` checks `19,569` combo, `Night fee group`, `SHYD00`, `W1`, hidden filters on 4 fixed pages, saved selections intact, zero `"rent"` / `"store rent"`, lakh/crore axis helper) |
+| `tests/test_enhancements.py` | 9 | Accounting scenarios A/B/C & `store_night_fact.parquet` (`896` rows, `₹20,60,800`), synthetic zero-order/zero-delivery store-nights (`NaN` per-order CM), `fmt_pvalue()`, guardrails/MDE/event study, right-censored cohorts & risk-set file, circular block-bootstrap forecast & weekday `₹25` profile, 5 distinct simulator presets & zero-order `n_stores`, AST AI SQL security + `55/55` eval + dynamic scenario/artifact/follow-up/mocked-LLM checks, recommendation Bengaluru flip, and 10-page `AppTest` |
 
-**Visual & browser QA (recorded during development):** Live headless Chrome DevTools Protocol checks verified all 6 pages at `1366px` and `760px` (`docOverflow=0`, `overflow=[]`, `diff: 0` card-row heights at `1366px`, `JetBrains Mono` + `₹` glyph rendering, `#1663F6` tags/slider, `#EEF6F1 → #F4F5F5` page gradient, `#FFFFFF` cards/charts, zero leftover `#FAFAFA` plot rects), and all 7 pages of `report/report.pdf` were visually inspected. *(Live screenshot files are kept outside the repository and are not committed.)*
+**Visual & browser QA (recorded during development):** Live headless Chrome DevTools Protocol checks verified desktop (`1366px`), tablet (`900px`), and mobile (`430px`) viewports (`hasError=false`, `hScroll=false` across all captures), and all **11 pages** of `report/report.pdf` (Page 1 exact 1-page CFO memo, readable SQL Pages 5–6, zero orphan pages) were visually inspected. *(Live screenshot files are kept outside the repository and are not committed.)*
+
+---
+
+## 16A. Competition Enhancement Modules (Phases 2–10)
+
+All new modules sit alongside the original pipeline without rewriting existing working calculations:
+
+| Module | Purpose | Key Verified Output |
+| --- | --- | --- |
+| `src/accounting.py` | Centralized **Scenarios A/B/C**, complete `store_night_fact.parquet` (`896` rows, safe `NaN` on zero-delivery nights), `fmt_pvalue()` | **A (literal):** `−₹21.52`/ord (`−₹6,31,513`) · **B (primary refund-adj.):** `−₹24.36`/ord (`−₹7,14,893`) · **C (full refund):** `−₹34.44`/ord (`−₹10,10,512`). Hyderabad worst in all three. |
+| `src/experiment_extras.py` | Guardrails, exploratory city effects, MDE (80% power, α=0.05), explicit `tw_1..tw_16` DiD event study | Night cancel `+0.306 pp` (`p=0.1768`), refund count `+0.129 pp` (`p=0.5984`), on-time `+0.104 pp` (`p=0.8225`); MDE Night CM `₹2.60` (`6.76%`). |
+| `src/customer_intelligence.py` | **Bonus 1:** Adoption funnel, right-censored cohorts (7/14/28d), **adoption-week risk-set matched DiD** vs RCT | `8,968` adopters (`21.35%`); Launch W1–W4 28d night repeat `76.67%–79.63%`; risk-set matched daytime Δ **`+0.0105` orders (`p=0.5952`)**, **`+₹0.54` CM (`p=0.8181`)**. |
+| `src/forecast.py` | **Bonus 2:** 4-week rolling-origin backtest, **circular 7-day 4-city vector block bootstrap** (`4,000` draws), dual city/aggregate selection & normalized `₹25` weekday profile | **City-level:** ETS (additive 7d) **`7.87%` WAPE** (`MAE 10.041`); **Agg best:** Ridge **`3.20%`**. Blended `14,318.4` (`80% Joint PI [14,147, 14,493]`); `₹25` `13,766.0` (`[13,650, 13,881]`). |
+| `src/simulator.py` | Interactive conditional decision simulator (canonical `night_enabled` stores, 5 distinct presets, no invented elasticity) | Safe zero-denominator handling; `Hub pilot`, `Pessimistic`, `Optimistic`, `Proposed/Expected`, `Historical`. |
+| `src/recommendations.py` | Deterministic rule-based recommendation engine across Scenarios A/B/C | Dynamic Bengaluru check: flips positive (`+₹18,841`) → negative (`−₹30,273`) under full refund liability. |
+| `src/ai_analyst.py` & `src/eval_ai_analyst.py` | **Bonus 3:** DuckDB **AST-validated** read-only assistant (`json_serialize_sql`, positive allowlists, `enable_external_access=false`, `lock_configuration=true`, `5s` timeout, `LIMIT 200`, `500`-char cap, `max_tokens=256`, `12 req/min` limiter) + 55-question eval | **Deterministic eval:** **`55/55 (100.0%)`**, **`16/16` security blocks**, `235.9 ms` median. **Mocked fault tests:** **`12/12` passed**. **Live LLM:** **BLOCKED** (no API keys configured). |
+| `app/extra_pages.py` | Dashboard pages for **Customers**, **Forecast**, **Simulator**, and **Ask the Data** | Integrated cleanly into the 10-page Bento light-theme app (`app/streamlit_app.py`). |
+| `src/run_all.py` | Single-command pipeline rebuild & sync orchestrator (`--skip-download`) | Verified clean-env rebuild from zero `data/processed/` (`134.9s`). |
+| `DATA_DICTIONARY.md` & `WALKTHROUGH.md` | Metric/column dictionary + 15 judge walkthrough Q&As | Complete audit-ready interview reference. |
+
+*Three-bucket AI verification transparency:* (1) **Deterministic eval (`55/55`)** tests curated patterns & known bypasses in *Deterministic Verified-Query Mode* (does **not** prove general AI accuracy). (2) **Mocked provider fault tests (`12/12`)** verify HTTP 401/429/503, `URLError`, timeout, malformed JSON, invalid tool, hallucination rejection, token & rate caps. (3) **Live OpenAI/Gemini execution is BLOCKED** here because no API keys are configured — never misrepresented as verified live.
 
 ---
 
@@ -551,8 +589,8 @@ Last verified run: **28 / 28 tests passed** across 5 scripts.
 - **Boundary refund lag:** Exact `+6.0h` refund lag means ~1 hour of orders on `2026-11-22` night (`~23:03–23:59 IST`) could still receive refunds past the `2026-11-23 05:03 IST` export cutoff (~`0.05%` of post-launch orders).
 - **Missing store location data:** `stores.csv` has no coordinates or delivery radius, so the 15-minute night SLA cannot be validated before consolidating hubs.
 - **Small baseline imbalances & multiple testing:** Pre-period conversion (`p = 0.0017`, `+1.05 pp`, `SMD = +0.0306`) and tenure (`p = 0.0088`, `−2.95 days`, `SMD = −0.0255`) are statistically detectable at `N = 42,000` despite tiny SMDs (`< 0.04`). The daytime CM lift (`+₹6.40/cust`, `p = 0.0120`, `q_BH = 0.0300`) does **not** survive Bonferroni (`p = 0.1797`) and daytime order frequency is not significant (`p = 0.1119`), so it is reported cautiously.
+- **Forecast & simulator caveats:** Forecasts are **model estimates** from 56 festive-period days (not live observations), and the `₹25` / higher-fee scenarios hold demand constant or scale paying-group rates without claiming an untested price elasticity curve.
 - **Minor wording note:** `src/experiment.py` and `report/phase4_experiment.md` still contain `"fixed rent"` / `"allocated rent share"` in two explanatory lines; all dashboard pages, `phase3_answers.csv`, and `report/report.pdf` use `"store cost"`.
-- **Single-command orchestrator & walkthrough:** Phase 7 bonus analyses (cross-daypart habit study, 4-week demand forecast, optional chat) and Phase 8 deliverables (`WALKTHROUGH.md`, clean-clone single-command wrapper) are **not yet built**.
 
 ---
 
@@ -562,7 +600,7 @@ Last verified run: **28 / 28 tests passed** across 5 scripts.
 - Confirm internal accounting policy on **refund cost absorption** (22% goods margin vs 100% full refund) before locking Bengaluru's go/no-go.
 - Collect **store coordinates / delivery radius** before piloting 1–2 hub stores in Gurugram or Hyderabad.
 - Add **session-level tracking** to separate visit lift from checkout conversion lift.
-- Add a single rebuild wrapper script and Phase 7 bonus forecasting / cross-daypart habit analysis.
+- Connect a live LLM provider key via Streamlit Secrets if free-form conversational phrasing is desired atop the verified DuckDB layer.
 - Align the two remaining `"fixed rent"` phrases in `src/experiment.py` and `report/phase4_experiment.md` to `"store cost"`.
 
 ---
@@ -578,3 +616,4 @@ Key corrections discovered during the build (minor tooling and styling observati
 - **Phase 2 draft rule mismatch** *(caught during user rule confirmation)*: rebuilt `src/metrics.py`, SQL, and tests to match the approved cancelled/refund/fixed-cost rules.
 - **Question 8 prose error** *(caught by checking DuckDB output)*: `7,687` of `8,968` night customers was initially called `"Almost 3 in 4"`, fixed to `"More than 5 in 6"`.
 - **Filter state & fixed-page confusion** *(caught during user-requested control audit)*: added persistent `st.session_state` backing keys, hid filter rows with an explanatory note on all four fixed pages, added `Night fee group` to the scope label, and added in-app `AppTest` verification.
+- **Enhancement-pass & Prompt 1–3 catches** *(caught by adversarial probes, automated eval & AppTest)*: replaced regex SQL validator with DuckDB AST validation (`json_serialize_sql`) after live comma-join bypasses, fixed DuckDB 2.0 `query_node` CTE key & trailing `--` comment wrapper, fixed `exp_01` CUPED vs Delta filter (`55/55` deterministic eval), skipped LLM explanation after failed routing (prevented vacuous fallback), switched forecast intervals to circular 7d vector block bootstrap, fixed `post_launch_nights` key, and moved filter preset buttons to `on_click` callbacks (`StreamlitAPIException` fix).
