@@ -60,15 +60,15 @@ div[data-testid="stHorizontalBlock"]:has(.pill-active-marker),
   border: 1px solid transparent !important;
   color: #374151 !important;
   font-family: 'Geist', 'Inter', sans-serif !important;
-  font-size: 0.88rem !important;
+  font-size: 0.78rem !important;
   font-weight: 500 !important;
-  padding: 0.42rem 0.95rem !important;
+  padding: 0.34rem 0.56rem !important;
   border-radius: 999px !important;
   box-shadow: none !important;
   white-space: nowrap !important;
   transition: background 0.15s ease, color 0.15s ease !important;
   min-height: 0 !important;
-  height: 36px !important;
+  height: 34px !important;
 }
 
 [class*="st-key-nav_"] button:hover {
@@ -874,5 +874,24 @@ div[data-testid="stMainBlockContainer"] .gauge-card {
   .st-key-econ_top [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
     flex: 1 1 100% !important;
     min-width: 100% !important;
+  }
+}
+
+/* Keep the 6-card Executive night strip crisp and pixel-aligned on desktop */
+.st-key-ov_night_strip .b-card-head {
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+}
+.st-key-ov_night_strip .b-card-title {
+  font-size: 0.88rem !important;
+  white-space: nowrap !important;
+}
+.st-key-ov_night_strip .b-badge {
+  font-size: 0.65rem !important;
+  padding: 2px 7px !important;
+}
+@media (max-width: 640px) {
+  .brand-lockup {
+    margin-bottom: 10px !important;
   }
 }

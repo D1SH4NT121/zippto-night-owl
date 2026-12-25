@@ -6,6 +6,7 @@ All numbers come directly from the precomputed pipeline outputs without changing
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -42,10 +43,17 @@ from app.components import (
     small_kpi_card,
     soft_orders_table,
 )
+from app.extra_pages import render_ai_analyst, render_customers, render_forecast, render_simulator
+from src.accounting import SCENARIO_META, fmt_pvalue
 from src.dashboard_metrics import compute_kpis, filter_cube, filter_cust_repeat, fmt_indian_num, fmt_inr
+from src.recommendations import generate_recommendations
+from src.simulator import load_city_baselines
 
 APP_DIR = ROOT / "data" / "app"
-PAGES = ["Overview", "Decision", "Drill-down", "Economics", "Experiment", "Data & Questions"]
+PAGES = [
+    "Overview", "Decision", "Drill-down", "Economics", "Experiment",
+    "Customers", "Forecast", "Simulator", "Ask the Data", "Data & Questions",
+]
 BAND_ORDER = [
     "Night (00-04)",
     "Morning (06-11)",
@@ -85,7 +93,60 @@ def load_data() -> dict:
         "p6_sens_c": pd.read_csv(APP_DIR / "phase6_city_sensitivity_rs25.csv"),
         "p6_hub": pd.read_csv(APP_DIR / "phase6_hub_consolidation.csv"),
         "p6_fee_c": pd.read_csv(APP_DIR / "phase6_city_breakeven_fee.csv"),
+        # Phase 2b: accounting scenarios & store-night fact
+        "p2_scen": pd.read_csv(APP_DIR / "phase2_accounting_scenarios.csv"),
+        "p2_q67": pd.read_csv(APP_DIR / "phase2_q6_q7_by_scenario.csv"),
+        "sn_fact": pd.read_parquet(APP_DIR / "store_night_fact.parquet"),
+        # Phase 4b: guardrails, exploratory city RCT, MDE, DiD event study
+        "p4_guard": pd.read_csv(APP_DIR / "phase4_guardrails.csv"),
+        "p4_city_eff": pd.read_csv(APP_DIR / "phase4_exploratory_city_effects.csv"),
+        "p4_mde": pd.read_csv(APP_DIR / "phase4_mde.csv"),
+        "p4_event": pd.read_csv(APP_DIR / "phase4_did_event_study.csv"),
+        # Bonus 1: customer intelligence & cohorts
+        "b1_funnel": pd.read_csv(APP_DIR / "bonus1_adoption_funnel.csv"),
+        "b1_freq": pd.read_csv(APP_DIR / "bonus1_night_freq_dist.csv"),
+        "b1_cohorts": pd.read_csv(APP_DIR / "bonus1_cohorts.csv"),
+        "b1_cross": pd.read_csv(APP_DIR / "bonus1_cross_daypart.csv"),
+        "b1_csum": pd.read_csv(APP_DIR / "bonus1_customer_summary.csv"),
+        "b1_sum": json.loads((APP_DIR / "bonus1_summary.json").read_text(encoding="utf-8")),
+        # Bonus 2: 4-week demand forecast
+        "b2_comp": pd.read_csv(APP_DIR / "bonus2_model_comparison.csv"),
+        "b2_hf": pd.read_csv(APP_DIR / "bonus2_history_and_forecast.csv"),
+        "b2_sum_df": pd.read_csv(APP_DIR / "bonus2_forecast_summary.csv"),
+        "b2_meta": json.loads((APP_DIR / "bonus2_summary.json").read_text(encoding="utf-8")),
+        # Bonus 3: AI evaluation scorecard
+        "b3_eval": pd.read_csv(APP_DIR / "bonus3_ai_eval.csv"),
+        "b3_meta": json.loads((APP_DIR / "bonus3_ai_eval_summary.json").read_text(encoding="utf-8")),
+        # Simulator city baselines (lightweight precomputed dict from store_night_fact/orders)
+        "sim_baselines": (
+            load_city_baselines(pd.read_parquet(ROOT / "data" / "processed" / "orders_with_economics.parquet"))
+            if (ROOT / "data" / "processed" / "orders_with_economics.parquet").exists()
+            else _fallback_sim_baselines(pd.read_parquet(APP_DIR / "store_night_fact.parquet"), pd.read_parquet(APP_DIR / "cube_orders.parquet"))
+        ),
     }
+
+
+def _fallback_sim_baselines(sn_fact: pd.DataFrame, cube: pd.DataFrame) -> dict[str, dict[str, float]]:
+    """Derive exact city simulator baselines purely from committed app files (for Streamlit Cloud)."""
+    out: dict[str, dict[str, float]] = {}
+    night_c = cube[(cube["hour_band"] == "Night (00-04)") & (cube["week_num"] >= 9)]
+    for label in ["ALL 4 CITIES"] + sorted(sn_fact["city"].unique().tolist()):
+        sn_s = sn_fact if label == "ALL 4 CITIES" else sn_fact[sn_fact["city"] == label]
+        cb_s = night_c if label == "ALL 4 CITIES" else night_c[night_c["city"] == label]
+        n_d = float(sn_s["delivered_orders"].sum())
+        n_c = float(sn_s["cancelled_orders"].sum())
+        n_stores = float(sn_s["store_id"].nunique())
+        out[label] = {
+            "n_stores": n_stores,
+            "delivered_orders": n_d,
+            "avg_gmv": float(sn_s["gross_gmv"].sum()) / n_d if n_d > 0 else 0.0,
+            "avg_discount": float(sn_s["discount_delivered"].sum()) / n_d if n_d > 0 else 0.0,
+            "avg_refund_abs": float(sn_s["refund_gmv"].abs().sum()) / n_d if n_d > 0 else 0.0,
+            "avg_fee_observed": float(cb_s["delivery_fee_rev"].sum()) / n_d if n_d > 0 else 0.0,
+            "obs_deliv_per_sn": n_d / (n_stores * 56.0) if n_stores > 0 else 0.0,
+            "cancel_ratio_per_deliv": n_c / n_d if n_d > 0 else 0.0,
+        }
+    return out
 
 
 def compute_refund_rates(cube: pd.DataFrame) -> dict[str, dict[str, float]]:
@@ -147,8 +208,8 @@ def _render_top_nav() -> str:
         st.session_state["active_page"] = "Overview"
     active = st.session_state["active_page"]
 
-    # Brand + pill navigation on one crisp horizontal row
-    nav_cols = st.columns([2.2, 0.95, 0.95, 1.0, 1.05, 1.05, 1.45])
+    # Brand + pill navigation on one crisp horizontal row (10 compact pills)
+    nav_cols = st.columns([1.85, 0.78, 0.76, 0.84, 0.84, 0.84, 0.84, 0.74, 0.78, 0.94, 1.15])
     nav_cols[0].markdown(brand_lockup(), unsafe_allow_html=True)
     for idx, page in enumerate(PAGES):
         slug = page.lower().replace(" ", "_").replace("&", "and").replace("-", "_")
@@ -176,7 +237,10 @@ def _render_filter_bar(cube: pd.DataFrame, active_page: str) -> tuple[list[str] 
     all_cities = sorted(cube["city"].unique().tolist())
     all_bands = [b for b in BAND_ORDER if b in cube["hour_band"].unique()]
     group_map = {"Paid night fee (₹25)": "control", "Free night delivery (₹0)": "free_delivery"}
-    hide_filters = active_page in ("Decision", "Economics", "Experiment", "Data & Questions")
+    hide_filters = active_page in (
+        "Decision", "Economics", "Experiment", "Data & Questions",
+        "Customers", "Forecast", "Simulator", "Ask the Data",
+    )
     filters_enabled = not hide_filters
 
     # Backing session_state keys survive unmounting on fixed pages
@@ -234,6 +298,21 @@ def _render_filter_bar(cube: pd.DataFrame, active_page: str) -> tuple[list[str] 
                 label_visibility="collapsed", disabled=not filters_enabled, on_change=_save_filter_state,
             )
 
+        # Quick scope presets + one-click reset via on_click callbacks
+        # (runs BEFORE widgets are instantiated on rerun — prevents StreamlitAPIException!)
+        def _apply_preset(cities: list[str], bands: list[str], weeks: tuple[int, int], groups: list[str]) -> None:
+            st.session_state["flt_cities"] = list(cities)
+            st.session_state["flt_bands"] = list(bands)
+            st.session_state["flt_weeks"] = tuple(weeks)
+            st.session_state["flt_groups"] = list(groups)
+            _save_filter_state()
+
+        pc = st.columns([1.05, 1.15, 1.05, 0.95, 4.0])
+        pc[0].button("Night since launch", key="preset_night_post", width="stretch", on_click=_apply_preset, args=([], ["Night (00-04)"], (9, 16), []))
+        pc[1].button("All post-launch", key="preset_all_post", width="stretch", on_click=_apply_preset, args=([], [], (9, 16), []))
+        pc[2].button("Full 16 weeks", key="preset_full_16", width="stretch", on_click=_apply_preset, args=([], [], (1, 16), []))
+        pc[3].button("Reset filters", key="preset_reset", width="stretch", on_click=_apply_preset, args=([], [], (1, 16), []))
+
     eff_cities = sel_cities if sel_cities else None
     eff_bands = sel_bands if sel_bands else None
     eff_weeks = list(range(wk_lo, wk_hi + 1))
@@ -265,6 +344,37 @@ def render_overview(data: dict, cube_f: pd.DataFrame, cust_f: pd.DataFrame, kpis
     if kpis["empty"]:
         _empty_state()
         return
+
+    # Executive Night-Since-Launch strip (Fixed: W9–W16 / Exp W1–W8; clearly separated from Filtered cards below!)
+    night_dn = data["p2_dn"].loc[data["p2_dn"]["day_or_night"].str.startswith("Night")].iloc[0]
+    post_cube = data["cube"][data["cube"]["week_num"] >= 9]
+    post_all_d = int(post_cube["delivered_orders"].sum())
+    post_night_d = int(night_dn["delivered_orders"])
+    night_share_pct = (post_night_d / post_all_d * 100.0) if post_all_d > 0 else 0.0
+    post_night_ot = float(post_cube[post_cube["hour_band"] == "Night (00-04)"]["on_time_orders"].sum()) / post_night_d * 100.0 if post_night_d > 0 else 0.0
+    q8_txt = str(data["p3_ans"].loc[data["p3_ans"]["q_num"] == 8, "answer"].iloc[0])
+    q8_pct = q8_txt.split("%")[0].strip() + "%" if "%" in q8_txt else "—"
+
+    st.markdown(
+        "<div class='num-label' style='margin:0 2px 6px 2px;'><strong>Executive night snapshot</strong> — "
+        "<strong>Fixed: since launch</strong> (Dataset W9–W16 · Exp W1–W8 · 28 Sep – 22 Nov 2026 IST). Cards marked <em>Filtered</em> below respond to the controls above.</div>",
+        unsafe_allow_html=True,
+    )
+    with st.container(key="ov_night_strip"):
+        nk = st.columns(6, gap="small")
+        with nk[0]:
+            small_kpi_card("Night orders", fmt_indian_num(post_night_d), "Delivered 00–04 IST", badge="Fixed")
+        with nk[1]:
+            small_kpi_card("Night share", f"{night_share_pct:.2f}%", "Of post-launch orders", badge="Fixed")
+        with nk[2]:
+            small_kpi_card("Night CM / ord", fmt_inr(night_dn["cm_post_per_deliv"], 2), f"Pre-cost {fmt_inr(night_dn['cm_pre_per_deliv'], 2)}", badge="Fixed", value_class="num-loss" if float(night_dn["cm_post_per_deliv"]) < 0 else "")
+        with nk[3]:
+            small_kpi_card("Total night CM", fmt_inr(night_dn["cm_post_total"], 0), f"After {fmt_inr(night_dn['night_store_cost'], 0)} cost", badge="Fixed", value_class="num-loss" if float(night_dn["cm_post_total"]) < 0 else "")
+        with nk[4]:
+            small_kpi_card("Night repeat", q8_pct, "2+ night orders (Q8)", badge="Fixed")
+        with nk[5]:
+            small_kpi_card("Night on-time", f"{post_night_ot:.2f}%", "Promised: 15 min", badge="Fixed")
+    st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
 
     # ROW 1: Large striped-blue waterfall (left 8 cols) + Gross GMV with striped city bars (right 4 cols)
     r1_l, r1_r = st.columns([1.85, 1.0], gap="medium")
@@ -376,16 +486,22 @@ def render_decision(data: dict, ref_rates: dict) -> None:
             st.plotly_chart(_styled_plotly(fig, height=220), width="stretch", config={"displayModeBar": False})
 
     with ec[1]:
+        nov_df = data["novelty"]
+        w1_lift = float(nov_df.iloc[0]["night_orders_rel_pct"])
+        w_last = nov_df.iloc[-1]
+        w_last_wk = int(w_last["exp_week"])
+        w_last_lift = float(w_last["night_orders_rel_pct"])
         with st.container(border=True):
             card_header("Free-delivery night impact", badge="Fixed: since launch")
             st.markdown(f"<div class='med-num num-loss'>{fmt_inr(night_cm_adj['diff'], 2)} / user</div>", unsafe_allow_html=True)
-            st.markdown("<div class='num-label' style='min-height:36px;'>Order lift dropped from +36.6% in Week 1 to -0.03% in Week 8 — zero extra orders by Week 8.</div>", unsafe_allow_html=True)
-            st.plotly_chart(pink_stepped_lift_chart(data["novelty"], height=220), width="stretch", config={"displayModeBar": False})
+            st.markdown(f"<div class='num-label' style='min-height:36px;'>Order lift dropped from {w1_lift:+.1f}% in Week 1 to {w_last_lift:+.2f}% in Week {w_last_wk} — near-zero extra orders by Week {w_last_wk}.</div>", unsafe_allow_html=True)
+            st.plotly_chart(pink_stepped_lift_chart(nov_df, height=220), width="stretch", config={"displayModeBar": False})
 
     with ec[2]:
+        n_be_cities = int(ss_cities["breaks_even_at_rs25"].sum())
         with st.container(border=True):
             card_header("Cities breaking even at ₹25", badge="Weeks 5–8")
-            st.markdown("<div class='med-num'>1 of 4 cities</div>", unsafe_allow_html=True)
+            st.markdown(f"<div class='med-num'>{n_be_cities} of {len(ss_cities)} cities</div>", unsafe_allow_html=True)
             st.markdown("<div class='num-label' style='min-height:36px;'>Bengaluru clears break-even; keeping it depends on refund loss (turns negative if full refund is lost).</div>", unsafe_allow_html=True)
             fig = go.Figure()
             fig.add_trace(go.Bar(name="Projected", x=ss_cities.index.tolist(), y=ss_cities["scaled_deliv_per_store_night"], marker_color=[GREEN if b else LOSS_RED for b in ss_cities["breaks_even_at_rs25"]]))
@@ -393,7 +509,7 @@ def render_decision(data: dict, ref_rates: dict) -> None:
             fig.update_layout(barmode="group", yaxis_range=[0, 52], legend=dict(orientation="h", y=1.08, x=0.5, xanchor="center"))
             st.plotly_chart(_styled_plotly(fig, height=220), width="stretch", config={"displayModeBar": False})
 
-    # Four 'Engine Load'-style city gauges (Projected, weeks 5-8, fixed)
+    # Four 'Engine Load'-style city gauges (Projected, Exp W5-W8, fixed) with direct link to Drill-down
     gc = st.columns(4, gap="medium")
     for idx, city in enumerate(["Bengaluru", "Mumbai", "Hyderabad", "Gurugram"]):
         r = ss.loc[city]
@@ -404,6 +520,10 @@ def render_decision(data: dict, ref_rates: dict) -> None:
                 breakeven=float(r["breakeven_deliv_per_store_night"]),
                 scale_max=50.0,
             )
+            if st.button(f"Inspect {city}", key=f"dec_to_dd_{city.lower()}", width="stretch"):
+                st.session_state["drill_city"] = city
+                st.session_state["active_page"] = "Drill-down"
+                st.rerun()
 
     # City Snapshot table styled like 'Orders' with soft rows + same status pills (all columns kept)
     p6_sens_c = data["p6_sens_c"]
@@ -429,11 +549,14 @@ def render_decision(data: dict, ref_rates: dict) -> None:
         ["City", "Orders / store-night", "Break-even", "Gap", "4-week profit", "Break-even fee", "If full refund lost", "Status"],
         snap_rows, right_align_cols={1, 2, 3, 4, 5, 6},
     )
+    blr_prim = float(ss.loc["Bengaluru", "projected_cm_post_total_inr"])
+    blr_s1 = float(p6_sens_c[(p6_sens_c["city"] == "Bengaluru") & (p6_sens_c["scenario"].str.startswith("Sens 1 ("))]["profit_4wk_inr"].iloc[0])
+    blr_s2 = float(p6_sens_c[(p6_sens_c["city"] == "Bengaluru") & (p6_sens_c["scenario"].str.startswith("Sens 2"))]["profit_4wk_inr"].iloc[0])
     st.markdown(
         f"<div class='b-card'><div class='b-card-head'><h3 class='b-card-title'>City snapshot at ₹25 fee</h3>"
         f"<span class='b-badge'>Projected, weeks 5-8, fixed</span></div>{tbl_html}"
-        f"<div class='num-label' style='margin-top:8px;'>Bengaluru stays profitable under the primary rule (+₹18,841 / 4 wks) and if cancelled orders incur rider &amp; packaging (+₹6,898), "
-        f"but flips negative (-₹30,273 / 4 wks) if the full refund amount is lost.</div></div>",
+        f"<div class='num-label' style='margin-top:8px;'>Bengaluru stays profitable under the primary rule ({fmt_inr(blr_prim)} / 4 wks) and if cancelled orders incur rider &amp; packaging ({fmt_inr(blr_s1)}), "
+        f"but flips negative ({fmt_inr(blr_s2)} / 4 wks) if the full refund amount is lost.</div></div>",
         unsafe_allow_html=True,
     )
 
@@ -464,8 +587,42 @@ def render_decision(data: dict, ref_rates: dict) -> None:
             dot_color=GREEN,
         )
 
+    # Dynamic deterministic recommendation check across accounting scenarios (collapsed by default)
+    with st.expander("Check recommendations under alternative refund accounting rules"):
+        sc_keys = ["literal_cost_sheet", "refund_adjusted", "full_refund_liability"]
+        chosen_sc = st.radio(
+            "Accounting rule",
+            sc_keys,
+            index=1,
+            format_func=lambda k: SCENARIO_META[k]["short_label"],
+            horizontal=True,
+            key="decision_rec_scenario",
+        )
+        rec = generate_recommendations(chosen_sc)
+        st.caption(f"Fee rule: {rec['fee_recommendation']['action']} — {rec['fee_recommendation']['evidence']}")
+        rec_rows = []
+        for c in rec["city_recommendations"]:
+            p_val = float(c["projected_profit_4wk"])
+            rec_rows.append([
+                c["city"],
+                f"{float(c['observed_orders_sn']):.2f}",
+                f"{float(c['breakeven_orders_sn']):.1f}",
+                (fmt_inr(p_val, 0), "gain" if p_val >= 0 else "loss"),
+                c["action"],
+                c["review_condition"],
+            ])
+        st.markdown(
+            clean_html_table(
+                ["City", "Orders / store-night", "Break-even", "4-week profit", "Rule-based action", "Review trigger"],
+                rec_rows,
+                right_align_cols={1, 2, 3},
+            ),
+            unsafe_allow_html=True,
+        )
+        st.caption("All outputs are computed deterministically from verified unit economics and control-scaled Weeks 5–8 demand — no LLM guesswork.")
 
-def render_drilldown(cube_f: pd.DataFrame, kpis: dict, scope_label: str) -> None:
+
+def render_drilldown(cube_f: pd.DataFrame, kpis: dict, scope_label: str, data: dict | None = None) -> None:
     page_header("Drill-down", scope_label)
     if kpis["empty"]:
         _empty_state()
@@ -504,12 +661,25 @@ def render_drilldown(cube_f: pd.DataFrame, kpis: dict, scope_label: str) -> None
     l1 = cube_f.groupby("city", observed=True)["cm_post_total"].sum().reset_index()
     l2 = (
         city_df.groupby(["store_id", "night_enabled"], observed=True)
-        .agg(delivered_orders=("delivered_orders", "sum"), gross_gmv=("gross_gmv", "sum"), night_store_cost=("night_store_cost", "sum"), cm_post_total=("cm_post_total", "sum"), on_time_orders=("on_time_orders", "sum"))
+        .agg(
+            placed_orders=("placed_orders", "sum"),
+            delivered_orders=("delivered_orders", "sum"),
+            cancelled_orders=("cancelled_orders", "sum"),
+            refunded_orders=("refunded_orders", "sum"),
+            gross_gmv=("gross_gmv", "sum"),
+            net_gmv=("net_gmv", "sum"),
+            night_store_cost=("night_store_cost", "sum"),
+            cm_post_total=("cm_post_total", "sum"),
+            on_time_orders=("on_time_orders", "sum"),
+        )
         .reset_index().sort_values("store_id")
     )
     l2["hours"] = l2["night_enabled"].map({True: "Night + Day", False: "Day only"})
-    l2["cm_per_d"] = l2["cm_post_total"] / l2["delivered_orders"]
-    l2["on_time_pct"] = l2["on_time_orders"] / l2["delivered_orders"] * 100.0
+    l2["cm_per_d"] = l2["cm_post_total"] / l2["delivered_orders"].replace(0, float("nan"))
+    l2["on_time_pct"] = l2["on_time_orders"] / l2["delivered_orders"].replace(0, float("nan")) * 100.0
+    l2["cancel_pct"] = l2["cancelled_orders"] / l2["placed_orders"].replace(0, float("nan")) * 100.0
+    l2["refund_cnt_pct"] = l2["refunded_orders"] / l2["delivered_orders"].replace(0, float("nan")) * 100.0
+    l2["refund_val_pct"] = (l2["gross_gmv"] - l2["net_gmv"]) / l2["gross_gmv"].replace(0, float("nan")) * 100.0
 
     hr_src = city_df if drill_store.startswith("All stores") else city_df[city_df["store_id"] == drill_store]
     l3 = (
@@ -532,19 +702,46 @@ def render_drilldown(cube_f: pd.DataFrame, kpis: dict, scope_label: str) -> None
             fig = px.bar(l2, x="store_id", y="delivered_orders", color="hours", color_discrete_map={"Night + Day": GREEN, "Day only": "#94A3B8"}, labels={"store_id": "", "delivered_orders": "Orders", "hours": ""})
             st.plotly_chart(_styled_plotly(fig, height=260), width="stretch", config={"displayModeBar": False})
 
-    # Store table
+    # Store table (includes cancellation %, refund % count & GMV value)
     rows = [[
         r.store_id, r.hours, fmt_indian_num(int(r.delivered_orders)), fmt_inr(r.gross_gmv),
-        fmt_inr(r.night_store_cost), (fmt_inr(r.cm_per_d, 2), "loss" if r.cm_per_d < 0 else ""),
-        (fmt_inr(r.cm_post_total), "loss" if r.cm_post_total < 0 else ""), f"{r.on_time_pct:.2f}%",
+        f"{r.cancel_pct:.2f}%" if pd.notna(r.cancel_pct) else "—",
+        f"{r.refund_cnt_pct:.2f}%" if pd.notna(r.refund_cnt_pct) else "—",
+        f"{r.refund_val_pct:.2f}%" if pd.notna(r.refund_val_pct) else "—",
+        fmt_inr(r.night_store_cost), (fmt_inr(r.cm_per_d, 2) if pd.notna(r.cm_per_d) else "—", "loss" if (pd.notna(r.cm_per_d) and r.cm_per_d < 0) else ""),
+        (fmt_inr(r.cm_post_total), "loss" if r.cm_post_total < 0 else ""), f"{r.on_time_pct:.2f}%" if pd.notna(r.on_time_pct) else "—",
     ] for r in l2.itertuples()]
     st.markdown(
         f"<div class='b-card'><div class='b-card-head'><h3 class='b-card-title'>Store breakdown · {drill_city}</h3><span class='b-badge'>Filtered</span></div>"
-        + clean_html_table(["Store", "Hours", "Orders", "Gross GMV", "Night store cost", "Margin / order", "Total margin", "On-time %"], rows, right_align_cols={2, 3, 4, 5, 6, 7})
+        + clean_html_table(["Store", "Hours", "Orders", "Gross GMV", "Cancel %", "Ref cnt %", "Ref GMV %", "Night store cost", "Margin / order", "Total margin", "On-time %"], rows, right_align_cols={2, 3, 4, 5, 6, 7, 8, 9, 10})
         + "</div>",
         unsafe_allow_html=True,
     )
     st.markdown("<div style='height:16px;'></div>", unsafe_allow_html=True)
+
+    # Night store profitability vs ₹25 steady-state break-even target (Fixed: since launch)
+    if data is not None and "sn_fact" in data and "be_city_ctrl" in data:
+        sn_c = data["sn_fact"][data["sn_fact"]["city"] == drill_city]
+        be_row = data["be_city_ctrl"][(data["be_city_ctrl"]["window"].str.startswith("Steady")) & (data["be_city_ctrl"]["city"] == drill_city)].iloc[0]
+        be_target = float(be_row["breakeven_deliv_per_store_night"])
+        if not sn_c.empty:
+            sn_s = sn_c.groupby("store_id", as_index=False).agg(
+                nights=("order_date_ist", "count"),
+                deliv=("delivered_orders", "sum"),
+                cm_post=("cm_post_fixed", "sum"),
+            )
+            sn_s["deliv_per_sn"] = sn_s["deliv"] / sn_s["nights"]
+            with st.container(border=True):
+                card_header(f"Night store volume vs ₹25 break-even · {drill_city}", badge="Fixed: since launch (W9–W16)")
+                fig_ns = go.Figure(go.Bar(
+                    x=sn_s["store_id"], y=sn_s["deliv_per_sn"],
+                    marker_color=[GREEN if v >= be_target else LOSS_RED for v in sn_s["deliv_per_sn"]],
+                    text=[f"{v:.1f} ({fmt_inr(c, 0)})" for v, c in zip(sn_s["deliv_per_sn"], sn_s["cm_post"])],
+                    textposition="outside",
+                ))
+                fig_ns.add_hline(y=be_target, line_dash="dash", line_color=BLUE_B, annotation_text=f"₹25 BE: {be_target:.1f}/sn", annotation_position="top right")
+                fig_ns.update_layout(yaxis_range=[0, max(float(sn_s["deliv_per_sn"].max()), be_target) * 1.28], yaxis_title="Delivered orders / store-night")
+                st.plotly_chart(_styled_plotly(fig_ns, height=230), width="stretch", config={"displayModeBar": False})
 
     h1, h2 = st.columns(2, gap="medium")
     with h1:
@@ -561,9 +758,77 @@ def render_drilldown(cube_f: pd.DataFrame, kpis: dict, scope_label: str) -> None
             fig.update_layout(xaxis_title="Hour (IST)", yaxis_tickprefix="₹")
             st.plotly_chart(_styled_plotly(fig, height=250), width="stretch", config={"displayModeBar": False})
 
+    # Heatmaps + Filtered CSV Export (Phase 3.4 enhancement)
+    hm1, hm2 = st.columns(2, gap="medium")
+    with hm1:
+        with st.container(border=True):
+            card_header("City × hour margin / order heatmap", badge="Filtered")
+            ch = cube_f.groupby(["city", "order_hour_ist"], observed=True).agg(d=("delivered_orders", "sum"), cm=("cm_post_total", "sum")).reset_index()
+            ch["cm_d"] = ch["cm"] / ch["d"].replace(0, float("nan"))
+            piv_ch = ch.pivot(index="city", columns="order_hour_ist", values="cm_d")
+            fig = go.Figure(go.Heatmap(
+                z=piv_ch.values, x=[f"{int(h):02d}" for h in piv_ch.columns], y=piv_ch.index.tolist(),
+                colorscale=[[0.0, "#FEE2E2"], [0.35, "#FEF3C7"], [0.65, "#DBEAFE"], [1.0, "#1D4ED8"]],
+                hovertemplate="<b>%{y} · %{x}:00 IST</b><br>Margin/order: ₹%{z:.2f}<extra></extra>",
+            ))
+            st.plotly_chart(_styled_plotly(fig, height=230), width="stretch", config={"displayModeBar": False})
+    with hm2:
+        with st.container(border=True):
+            card_header(f"Store × week orders heatmap · {drill_city}", badge="Filtered")
+            sw = city_df.groupby(["store_id", "week_num"], observed=True)["delivered_orders"].sum().reset_index()
+            piv_sw = sw.pivot(index="store_id", columns="week_num", values="delivered_orders").fillna(0)
+            fig = go.Figure(go.Heatmap(
+                z=piv_sw.values, x=[f"W{int(w)}" for w in piv_sw.columns], y=piv_sw.index.tolist(),
+                colorscale=[[0.0, "#EFF6FF"], [0.5, "#60A5FA"], [1.0, "#1E3A8A"]],
+                hovertemplate="<b>%{y} · %{x}</b><br>Delivered: %{z:,.0f}<extra></extra>",
+            ))
+            st.plotly_chart(_styled_plotly(fig, height=230), width="stretch", config={"displayModeBar": False})
+
+    st.download_button(
+        "Download filtered store breakdown (CSV)",
+        data=l2.to_csv(index=False).encode("utf-8"),
+        file_name=f"zippto_{drill_city.lower()}_stores_filtered.csv",
+        mime="text/csv",
+        key="dl_drill_stores",
+    )
+
 
 def render_economics(data: dict) -> None:
     page_header("Economics", "Fixed: since launch & full 16 weeks")
+
+    # Accounting scenario selector (A / B / C — never overwrites historical actuals!)
+    sel_scen = st.selectbox(
+        "Accounting scenario basis (Scenarios A / B / C)",
+        options=list(SCENARIO_META.keys()),
+        format_func=lambda k: SCENARIO_META[k]["label"],
+        index=1,
+        key="econ_scen_sel",
+    )
+    sc_df = data["p2_scen"]
+    sr = sc_df[sc_df["scenario"] == sel_scen].iloc[0]
+    ek = st.columns(4, gap="medium")
+    with ek[0]:
+        small_kpi_card("Night net revenue", fmt_inr(sr["night_net_revenue"], 0), f"Gross GMV {fmt_inr(sr['night_gross_gmv'], 0)} · Ref {fmt_inr(sr['night_refund_gmv'], 0)}", badge=f"Scenario {sr['code']}")
+    with ek[1]:
+        small_kpi_card("Night CM pre-fixed", fmt_inr(sr["night_cm_pre_per_deliv"], 2), f"Total {fmt_inr(sr['night_cm_pre_total'], 0)} · Rider+Pkg {fmt_inr(sr['night_rider_cost'] + sr['night_packaging_cost'], 0)}", badge=f"Scenario {sr['code']}")
+    with ek[2]:
+        small_kpi_card("Night CM post-fixed", fmt_inr(sr["night_cm_post_per_deliv"], 2), f"Total {fmt_inr(sr['night_cm_post_total'], 0)} · Fixed {fmt_inr(sr['night_fixed_cost'], 0)}", badge=f"Scenario {sr['code']}", value_class="num-loss")
+    with ek[3]:
+        small_kpi_card("Worst city (Q7)", str(sr["worst_night_city"]), f"{fmt_inr(sr['worst_night_city_cm_per_deliv'], 2)}/order · Day Q6 {fmt_inr(sr['day_post_cm_per_deliv'], 2)}", badge=f"Scenario {sr['code']}")
+
+    sc_rows = [[
+        f"{r.code}. {r.short_label}", r.formula,
+        fmt_inr(r.night_cm_pre_per_deliv, 2), (fmt_inr(r.night_cm_post_per_deliv, 2), "loss"),
+        (fmt_inr(r.night_cm_post_total, 0), "loss"), fmt_inr(r.day_post_cm_per_deliv, 2),
+        f"{r.worst_night_city} ({fmt_inr(r.worst_night_city_cm_per_deliv, 2)})",
+    ] for r in sc_df.itertuples()]
+    st.markdown(
+        "<div class='b-card'><div class='b-card-head'><h3 class='b-card-title'>Official accounting scenarios comparison (Q6 &amp; Q7)</h3>"
+        "<span class='b-badge'>896 store-nights · incl. 0-order nights</span></div>"
+        + clean_html_table(["Scenario", "Formula", "Night pre/ord", "Night post/ord", "Night total", "Day Q6/ord", "Worst city (Q7)"], sc_rows, right_align_cols={2, 3, 4, 5})
+        + "</div>",
+        unsafe_allow_html=True,
+    )
 
     be_c = data["be_city_ctrl"].copy()
     be_c["win"] = be_c["window"].map({"All 8 wks (W1-W8 post)": "All 8 weeks", "Steady state (W5-W8 post)": "Weeks 5–8"})
@@ -637,14 +902,18 @@ def render_economics(data: dict) -> None:
         did_ord = data["did"][data["did"]["outcome"].str.startswith("All-hours delivered")].iloc[0]
         did_day = data["did"][data["did"]["outcome"].str.startswith("Day-only delivered")].iloc[0]
         p6_sens_c = data["p6_sens_c"]
+        ss_blr_prim = float(data["be_city_ctrl"][(data["be_city_ctrl"]["window"].str.startswith("Steady")) & (data["be_city_ctrl"]["city"] == "Bengaluru")]["projected_cm_post_total_inr"].iloc[0])
         s1_blr = float(p6_sens_c[(p6_sens_c["city"] == "Bengaluru") & (p6_sens_c["scenario"].str.startswith("Sens 1 ("))]["profit_4wk_inr"].iloc[0])
         s2_blr = float(p6_sens_c[(p6_sens_c["city"] == "Bengaluru") & (p6_sens_c["scenario"].str.startswith("Sens 2"))]["profit_4wk_inr"].iloc[0])
         mum_be_fee = float(data["p6_fee_c"].loc[data["p6_fee_c"]["city"] == "Mumbai", "breakeven_fee_inr"].iloc[0])
+        sn_fix = float(data["p2_sum"]["store_nights"]["total_night_store_cost_inr"])
+        sn_stores = int(data["p2_sum"]["store_nights"]["night_enabled_stores"])
+        sn_nights = int(data["p2_sum"]["store_nights"]["post_launch_nights"])
         st.markdown(
-            f"- **Bengaluru ₹25 sensitivity:** +{fmt_inr(18841)} primary, {fmt_inr(s1_blr)} if cancelled orders incur rider & packaging, {fmt_inr(s2_blr)} if full refund is lost. Mumbai steady-state break-even fee: **{fmt_inr(mum_be_fee, 2)}**.\n"
-            f"- **Free-delivery all-hours impact (baseline-adjusted):** {fmt_inr(all_cm_adj['diff'], 2)} per assigned customer (95% CI `[{all_cm_adj['ci_low']:.2f}, {all_cm_adj['ci_high']:.2f}]`, p = {all_cm_adj['p_raw']:.4f}).\n"
-            f"- **Store launch comparison vs daytime-only stores:** +{did_ord['did_estimate']:.2f} all-hours orders/store-day (p < 0.0001); daytime-only {did_day['did_estimate']:+.2f} (p = {did_day['p_value']:.2f}).\n"
-            "- **Fixed night store cost rule:** ₹2,300 × 16 night-enabled stores × 56 nights = ₹20,60,800 (zero empty store-nights), spread across delivered night orders.\n"
+            f"- **Bengaluru ₹25 sensitivity:** {fmt_inr(ss_blr_prim)} primary, {fmt_inr(s1_blr)} if cancelled orders incur rider & packaging, {fmt_inr(s2_blr)} if full refund is lost. Mumbai steady-state break-even fee: **{fmt_inr(mum_be_fee, 2)}**.\n"
+            f"- **Free-delivery all-hours impact (baseline-adjusted):** {fmt_inr(all_cm_adj['diff'], 2)} per assigned customer (95% CI `[{all_cm_adj['ci_low']:.2f}, {all_cm_adj['ci_high']:.2f}]`, p = {fmt_pvalue(all_cm_adj['p_raw'])}).\n"
+            f"- **Store launch comparison vs daytime-only stores:** {did_ord['did_estimate']:+.2f} all-hours orders/store-day (p = {fmt_pvalue(did_ord['p_value'])}); daytime-only {did_day['did_estimate']:+.2f} (p = {fmt_pvalue(did_day['p_value'])}).\n"
+            f"- **Fixed night store cost rule:** ₹2,300 × {sn_stores} night-enabled stores × {sn_nights} nights = {fmt_inr(sn_fix, 0)} (zero empty store-nights), spread across delivered night orders.\n"
             "- **GMV rule:** Excludes cancelled orders; Gross and Net GMV (after refunds) are always shown separately."
         )
 
@@ -703,30 +972,123 @@ def render_experiment(data: dict) -> None:
                 st.plotly_chart(fee_test_trend_chart(data["novelty"], selected_week=sel_wk), width="stretch", config={"displayModeBar": False})
             st.markdown(
                 "<div class='num-label' style='margin-top:8px;'>Weekly night delivered orders per assigned customer (straight lines, no smoothing). "
-                "The week dropdown moves the dashed marker above. <strong>Scope:</strong> Fixed — all 42,000 assigned customers, night hours (00:00–04:00 IST), Weeks 1–8 after launch.</div>",
+                "The week dropdown moves the dashed marker above. <strong>Scope:</strong> Fixed — all 42,000 assigned customers, night hours (00:00–04:00 IST), <strong>Exp W1–W8</strong> (dataset W9–W16).</div>",
                 unsafe_allow_html=True,
             )
     with c2:
         with st.container(border=True):
-            card_header("Night-enabled vs daytime-only stores", badge="₹ / store-day")
+            card_header("Night-enabled vs daytime-only stores", badge="₹ / store-day · W1–W16")
             dw = data["did_wk"]
             fig = go.Figure()
             fig.add_trace(go.Scatter(x=dw["week_num"], y=dw["all_cm_pre_diff"], mode="lines+markers", name="Before store cost", line=dict(color=GREEN, width=2.2)))
             fig.add_trace(go.Scatter(x=dw["week_num"], y=dw["all_cm_post_diff"], mode="lines+markers", name="After store cost", line=dict(color=LOSS_RED, width=2.2)))
             fig.add_vline(x=8.5, line_dash="dash", line_color="#94A3B8", annotation_text="Launch", annotation_position="bottom right")
             fig.add_hline(y=0, line_color="#94A3B8", line_width=1)
-            fig.update_layout(yaxis_tickprefix="₹", xaxis_title="Week", legend=dict(orientation="h", y=1.14, x=0.5, xanchor="center"))
+            fig.update_layout(yaxis_tickprefix="₹", xaxis_title="Dataset week (W1–W8 pre, W9–W16 post)", legend=dict(orientation="h", y=1.14, x=0.5, xanchor="center"))
             st.plotly_chart(_styled_plotly(fig, height=250), width="stretch", config={"displayModeBar": False})
 
-    with st.expander("Technical test details (balance check, full confidence intervals, store regression)", expanded=False):
+    # Forest plot (comparable ₹/assigned customer CUPED 95% CIs) & Weekly treatment-effect uncertainty chart
+    fu1, fu2 = st.columns(2, gap="medium")
+    with fu1:
+        with st.container(border=True):
+            card_header("Margin effect forest plot (95% CI)", badge="CUPED · ₹ / assigned customer")
+            fp_specs = [
+                ("Night (00-04)", "CM pre fixed / assigned cust (Rs)", "Night CM (pre-cost)"),
+                ("Day (06-00)", "CM / assigned cust (Rs)", "Daytime CM"),
+                ("Overall", "CM pre fixed / assigned cust (Rs)", "All-hours CM (pre-cost)"),
+            ]
+            fp_rows = []
+            for seg, met, lbl in fp_specs:
+                rr = eff[(eff["segment"] == seg) & (eff["metric"] == met) & (eff["method"].str.startswith("CUPED"))].iloc[0]
+                fp_rows.append((lbl, float(rr["diff"]), float(rr["ci_low"]), float(rr["ci_high"])))
+            fig_fp = go.Figure(go.Scatter(
+                x=[x[1] for x in fp_rows],
+                y=[x[0] for x in fp_rows],
+                mode="markers",
+                marker=dict(size=10, color=[LOSS_RED if x[1] < 0 else GREEN for x in fp_rows]),
+                error_x=dict(
+                    type="data", symmetric=False,
+                    array=[x[3] - x[1] for x in fp_rows],
+                    arrayminus=[x[1] - x[2] for x in fp_rows],
+                    color="#475569", thickness=2,
+                ),
+                hovertemplate="<b>%{y}</b><br>Diff: ₹%{x:.2f}/cust<extra></extra>",
+            ))
+            fig_fp.add_vline(x=0, line_dash="dash", line_color="#94A3B8")
+            fig_fp.update_layout(xaxis_title="Free delivery − Paid ₹25 (₹ / assigned customer)", xaxis_tickprefix="₹")
+            st.plotly_chart(_styled_plotly(fig_fp, height=230), width="stretch", config={"displayModeBar": False})
+    with fu2:
+        with st.container(border=True):
+            card_header("Weekly night order lift ± 95% CI", badge="Exp W1–W8 (W9–W16)")
+            nov = data["novelty"]
+            fig_nw = go.Figure(go.Scatter(
+                x=[f"Exp W{int(w)}" for w in nov["exp_week"]],
+                y=nov["night_orders_diff"],
+                mode="lines+markers",
+                line=dict(color=PINK, width=2.2),
+                error_y=dict(type="data", array=1.96 * nov["night_orders_se"], color="#64748B", thickness=1.5),
+                hovertemplate="<b>%{x}</b><br>Lift: %{y:+.4f} orders/cust<extra></extra>",
+            ))
+            fig_nw.add_hline(y=0, line_dash="dash", line_color="#94A3B8")
+            fig_nw.update_layout(yaxis_title="Orders / assigned customer (T − C)")
+            st.plotly_chart(_styled_plotly(fig_nw, height=230), width="stretch", config={"displayModeBar": False})
+
+    with st.expander("Experiment guardrails, MDE, exploratory city effects & balance chart", expanded=False):
         p4_sum = data["p4_sum"]
         st.markdown(
-            f"- **Sample ratio check:** {fmt_indian_num(p4_sum['srm']['n_free_delivery'])} free delivery vs {fmt_indian_num(p4_sum['srm']['n_control'])} control (p = {p4_sum['srm']['p_value']:.4f} — passed). City balance p = {p4_sum['city_balance']['p_value']:.4f} (passed).\n"
-            "- **Variance reduction & ratio tests:** Baseline-adjusted with pre-launch Weeks 1–8 (CUPED); ratio metrics cross-checked with delta method and 2,000 customer bootstrap resamples; multiple-test corrections reported with BH-FDR and Bonferroni."
+            f"- **Sample ratio check:** {fmt_indian_num(p4_sum['srm']['n_free_delivery'])} free delivery vs {fmt_indian_num(p4_sum['srm']['n_control'])} control (p = {fmt_pvalue(p4_sum['srm']['p_value'])}). City balance p = {fmt_pvalue(p4_sum['city_balance']['p_value'])}. "
+            "*(Note: nonsignificant checks do not prove perfect randomisation.)*"
         )
+        b_df = data["balance"].dropna(subset=["smd"])
+        fig_smd = go.Figure(go.Bar(y=b_df["variable"], x=b_df["smd"], orientation="h", marker_color=BLUE_A))
+        fig_smd.add_vline(x=-0.1, line_dash="dot", line_color="#94A3B8")
+        fig_smd.add_vline(x=0.1, line_dash="dot", line_color="#94A3B8")
+        fig_smd.update_layout(xaxis_title="Standardized Mean Difference (|SMD| < 0.10 rule of thumb)", xaxis_range=[-0.14, 0.14])
+        st.plotly_chart(_styled_plotly(fig_smd, height=210), width="stretch", config={"displayModeBar": False})
+
+        st.markdown("**Operational guardrails (post-launch: refund, cancel, on-time)**")
+        gd = data["p4_guard"].copy()
+        gd["p_value"] = gd["p_value"].map(fmt_pvalue)
+        st.dataframe(gd, width="stretch", hide_index=True)
+
+        st.markdown("**Minimum Detectable Effect (80% power, α = 0.05 two-sided, control SD)**")
+        st.dataframe(data["p4_mde"], width="stretch", hide_index=True)
+
+        st.markdown("**Exploratory city-level treatment effects (unadjusted — NOT separate city RCTs)**")
+        ce = data["p4_city_eff"].copy()
+        ce["p_value"] = ce["p_value"].map(fmt_pvalue)
+        st.dataframe(ce, width="stretch", hide_index=True)
+
+    with st.container(border=True):
+        card_header("Store DiD event study (relative to W8, 95% store-clustered CI)", badge="Non-randomised · 28 stores")
+        ev = data["p4_event"]
+        ev_ord = ev[ev["outcome"].str.startswith("All-hours delivered")].sort_values("rel_week")
+        fig_ev = go.Figure()
+        fig_ev.add_trace(go.Scatter(
+            x=ev_ord["rel_week"], y=ev_ord["estimate"], mode="lines+markers",
+            error_y=dict(type="data", symmetric=False, array=ev_ord["ci_high"] - ev_ord["estimate"], arrayminus=ev_ord["estimate"] - ev_ord["ci_low"], color="#64748B"),
+            line=dict(color=BLUE_A, width=2.2), marker=dict(size=6), name="Estimate ± 95% CI",
+        ))
+        fig_ev.add_hline(y=0, line_color="#94A3B8", line_width=1)
+        fig_ev.add_vline(x=0.5, line_dash="dash", line_color="#94A3B8", annotation_text="Night launch", annotation_position="top right")
+        fig_ev.update_layout(xaxis_title="Weeks relative to W8 (last pre-launch week)", yaxis_title="Δ delivered orders / store-day")
+        st.plotly_chart(_styled_plotly(fig_ev, height=250), width="stretch", config={"displayModeBar": False})
+
+    with st.expander("Technical test details (balance table, full CIs & p-values, store regression)", expanded=False):
+        all_cm_row = eff[(eff["segment"] == "Overall") & (eff["metric"] == "CM pre fixed / assigned cust (Rs)") & (eff["method"].str.startswith("CUPED"))].iloc[0]
+        st.markdown(
+            "- **Variance reduction & ratio tests:** Baseline-adjusted with pre-launch Weeks 1–8 (CUPED); ratio metrics cross-checked with delta method and 2,000 customer bootstrap resamples; multiple-test corrections reported with BH-FDR and Bonferroni. "
+            f"Tiny p-values are shown in scientific notation (never rounded to `0.0000`). Note: Overall CM pre-fixed lift (`{fmt_inr(all_cm_row['diff'], 2)}/cust`, raw `p = {fmt_pvalue(all_cm_row['p_raw'])}`, `q_BH = {fmt_pvalue(all_cm_row['q_bh_fdr'])}`) does **not** survive stricter Bonferroni (`p = {fmt_pvalue(all_cm_row['p_bonferroni'])}`)."
+        )
+        eff_disp = eff.copy()
+        for pc in ["p_raw", "q_bh_fdr", "p_bonferroni"]:
+            eff_disp[pc] = eff_disp[pc].map(fmt_pvalue)
         st.dataframe(data["balance"].round(4), width="stretch", hide_index=True)
-        st.dataframe(eff.round(4), width="stretch", hide_index=True)
-        st.dataframe(data["did"], width="stretch", hide_index=True)
+        st.dataframe(eff_disp, width="stretch", hide_index=True)
+        did_disp = data["did"].copy()
+        for pc in ["p_value", "fe_p_value"]:
+            did_disp[pc] = did_disp[pc].map(fmt_pvalue)
+        st.dataframe(did_disp, width="stretch", hide_index=True)
 
 
 def render_data_questions(data: dict) -> None:
@@ -741,6 +1103,27 @@ def render_data_questions(data: dict) -> None:
         + "</div>",
         unsafe_allow_html=True,
     )
+    dl_c1, dl_c2 = st.columns([1.2, 1.2])
+    dl_c1.download_button(
+        "Download all 12 answers + SQL queries (CSV)",
+        data=p3.to_csv(index=False).encode("utf-8"),
+        file_name="zippto_12_business_questions.csv",
+        mime="text/csv",
+        key="dl_q12_csv",
+        width="stretch",
+    )
+    sql_bundle = "\n\n".join(
+        f"-- Q{int(r.q_num)}: {r.question} ({r.sql_file})\n{str(r.query_sql).strip()}"
+        for r in p3.itertuples()
+    )
+    dl_c2.download_button(
+        "Download all 12 DuckDB queries (.sql)",
+        data=sql_bundle.encode("utf-8"),
+        file_name="zippto_q1_to_q12_queries.sql",
+        mime="text/plain",
+        key="dl_q12_sql",
+        width="stretch",
+    )
 
     p1e = data["p1_extra"]
     dq = st.columns(4, gap="medium")
@@ -753,6 +1136,21 @@ def render_data_questions(data: dict) -> None:
     with dq[3]:
         t_cnt = int(data["p1_log"].loc[data["p1_log"]["step"] == 5, "rows_affected"].iloc[0])
         small_kpi_card("Test orders removed", fmt_indian_num(t_cnt), "QA traffic excluded", badge="Cleaned")
+
+    with st.container(border=True):
+        card_header("Data quality reconciliation funnel", badge="Raw rows → Delivered orders")
+        fun_labels = ["Raw orders.csv", "After exact dedup", "After cross-source dedup", "After QA removal", "Real orders (no -R)", "Delivered orders"]
+        fun_vals = [
+            int(p1e["raw_rows"]),
+            int(data["p1_log"].loc[data["p1_log"]["step"] == 1, "rows_after"].iloc[0]),
+            int(data["p1_log"].loc[data["p1_log"]["step"] == 4, "rows_after"].iloc[0]),
+            int(data["p1_log"].loc[data["p1_log"]["step"] == 5, "rows_after"].iloc[0]),
+            int(data["p1_log"].loc[data["p1_log"]["step"] == 6, "rows_after"].iloc[0]),
+            int(p1e["delivered_orders"]),
+        ]
+        fig_f = go.Figure(go.Bar(x=fun_labels, y=fun_vals, marker_color=BLUE_A, text=[fmt_indian_num(v) for v in fun_vals], textposition="outside"))
+        fig_f.update_layout(yaxis_range=[0, max(fun_vals) * 1.15])
+        st.plotly_chart(_styled_plotly(fig_f, height=230), width="stretch", config={"displayModeBar": False})
 
     dq_rows = [[
         str(int(r.step)), r.issue, fmt_indian_num(int(r.rows_affected)), r.fix,
@@ -771,7 +1169,22 @@ def render_data_questions(data: dict) -> None:
             st.code(r.query_sql, language="sql")
 
 
+def _sync_streamlit_secrets() -> None:
+    """Safely bridge optional LLM keys from Streamlit Secrets into os.environ (never logs values)."""
+    try:
+        secrets = st.secrets
+        for key in ("OPENAI_API_KEY", "GEMINI_API_KEY", "OPENAI_MODEL", "GEMINI_MODEL"):
+            if not os.environ.get(key) and key in secrets:
+                val = secrets[key]
+                if isinstance(val, str) and val.strip():
+                    os.environ[key] = val.strip()
+    except Exception:
+        # No secrets.toml configured locally or running outside Cloud secrets — stay in deterministic mode
+        pass
+
+
 def main() -> None:
+    _sync_streamlit_secrets()
     load_css()
     data = load_data()
     cube = data["cube"]
@@ -798,11 +1211,19 @@ def main() -> None:
     elif active_page == "Decision":
         render_decision(data, ref_rates)
     elif active_page == "Drill-down":
-        render_drilldown(cube_f, kpis, scope_label)
+        render_drilldown(cube_f, kpis, scope_label, data=data)
     elif active_page == "Economics":
         render_economics(data)
     elif active_page == "Experiment":
         render_experiment(data)
+    elif active_page == "Customers":
+        render_customers(data)
+    elif active_page == "Forecast":
+        render_forecast(data)
+    elif active_page == "Simulator":
+        render_simulator(data)
+    elif active_page == "Ask the Data":
+        render_ai_analyst(data)
     else:
         render_data_questions(data)
 
