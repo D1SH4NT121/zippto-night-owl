@@ -1,5 +1,3 @@
-<img width="958" height="705" alt="image" src="https://github.com/user-attachments/assets/95667cf0-2d98-442f-8c45-20f4bbeaa93d" /># Zippto Night Owl — Late-Night Delivery & Free-Delivery Case Study
-
 End-to-end data analytics case study evaluating Zippto's late-night delivery launch (`00:00–04:00 IST`) and night free-delivery experiment (`₹0` vs `₹25`). Every figure is computed reproducibly from repository code (`seed = 42`), verified with DuckDB SQL and **37 automated tests**, and surfaced consistently across an **11-page PDF report** and a **10-page Streamlit dashboard**.
 
 - **Live dashboard:** https://zippto-night-insight.streamlit.app/
